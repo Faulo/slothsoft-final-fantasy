@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   references to their spells and abilities.
 - A transparent enemy sprite PNG endpoint renders the original battles'
   graphics and palettes for all 128 enemy IDs, including the Fiends and CHAOS.
+  The ID can be passed as a path segment, as in `i/gfx/enemy/51`.
 
 ### Changed
 

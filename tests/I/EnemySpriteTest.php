@@ -43,9 +43,10 @@ final class EnemySpriteTest extends TestCase {
                      119 => [64, 64, 'b37f6a09bba3503f9c3ecd7b3f714c6b6b7a2483ba26735d20ba056101d8f32f'],
                      127 => [112, 96, '70eb19190fb2a279fe65dbff8af3df9b929f4460d0859a9be7d9629cd8bdb2f0']
                  ] as $enemy => [$width, $height, $hash]) {
-            $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy?enemy=' . $enemy);
-            self::assertSame('/i/gfx/enemy', (string) Module::resolveToAsset($url)->getUrlPath());
-            $request = (new ServerRequest('GET', $url))->withQueryParams(['enemy' => (string) $enemy]);
+            $path = '/i/gfx/enemy/' . $enemy;
+            $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy' . $path);
+            self::assertSame($path, (string) Module::resolveToAsset($url)->getUrlPath());
+            $request = new ServerRequest('GET', $url);
             $response = (new LookupAssetStrategy())->process($request);
             self::assertSame(200, $response->getStatusCode());
             self::assertSame('image/png', explode(';', $response->getHeaderLine('Content-Type'))[0]);
@@ -60,10 +61,28 @@ final class EnemySpriteTest extends TestCase {
         }
     }
     
+    public function testQueryUrlRemainsCompatibleAndPathIdTakesPrecedence(): void {
+        $legacyUrl = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy');
+        $pathUrl = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy/51');
+        $legacy = (new LookupAssetStrategy())->process((new ServerRequest('GET', $legacyUrl))->withQueryParams(['enemy' => '51']));
+        $path = (new LookupAssetStrategy())->process((new ServerRequest('GET', $pathUrl))->withQueryParams(['enemy' => '0']));
+        self::assertSame(200, $legacy->getStatusCode());
+        self::assertSame(200, $path->getStatusCode());
+        self::assertSame((string) $legacy->getBody(), (string) $path->getBody());
+    }
+    
+    public function testRejectsUnknownSpritePaths(): void {
+        foreach (['-1', '128', '051', '51foo', '51/7'] as $segment) {
+            $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy/' . $segment);
+            $response = (new LookupAssetStrategy())->process(new ServerRequest('GET', $url));
+            self::assertSame(404, $response->getStatusCode(), $segment);
+        }
+    }
+    
     public function testMissingRomDoesNotLeakItsPath(): void {
         Configuration::setRomPath('i', '/private/missing-game.nes');
-        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy?enemy=51');
-        self::assertSame('/i/gfx/enemy', (string) Module::resolveToAsset($url)->getUrlPath());
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy/51');
+        self::assertSame('/i/gfx/enemy/51', (string) Module::resolveToAsset($url)->getUrlPath());
         $this->expectException(HttpStatusException::class);
         $this->expectExceptionCode(503);
         $this->expectExceptionMessage('Enemy graphics are currently unavailable.');

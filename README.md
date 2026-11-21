@@ -109,7 +109,7 @@ Composer registers the Farah module `slothsoft@final-fantasy`.
 | `farah://slothsoft@final-fantasy/i/savegame/equipment`    | SRAM equipment specification                                         |
 | `farah://slothsoft@final-fantasy/i/font`                  | ROM-derived TrueType font                                            |
 | `farah://slothsoft@final-fantasy/i/gfx/class?class=2`     | Black Belt battle sprite sheet (class IDs 0–11)                      |
-| `farah://slothsoft@final-fantasy/i/gfx/enemy?enemy=51`    | PHANTOM battle sprite (enemy IDs 0–127)                              |
+| `farah://slothsoft@final-fantasy/i/gfx/enemy/51`          | PHANTOM battle sprite (enemy IDs 0–127)                              |
 | `farah://slothsoft@final-fantasy/i/gfx/items`             | Item-name icon sheet from the menu font                              |
 | `farah://slothsoft@final-fantasy/i/gfx/cursor`            | Transparent 16x16 menu hand from the original ROM                    |
 
@@ -206,10 +206,10 @@ The PNG sheet is also available for standalone icon previews.
 
 ## Enemy graphics
 
-Use `/slothsoft@final-fantasy/i/gfx/enemy?enemy=51` as the image URL for
-PHANTOM. The `enemy` parameter uses the zero-based `sf1:enemy/@id` from the
-XML catalog and defaults to 0 (IMP). Each image is a transparent PNG at the
-original tile dimensions. Regular enemies use 32×32 or 48×48 pixels, the
+Use `/slothsoft@final-fantasy/i/gfx/enemy/51` as the image URL for PHANTOM.
+The last path segment uses the zero-based `sf1:enemy/@id` from the XML
+catalog. Each image is a transparent PNG at the original tile dimensions.
+Regular enemies use 32×32 or 48×48 pixels, the
 Fiends use 64×64 pixels, and CHAOS uses 112×96 pixels. The `ff-pixel-art` CSS
 class keeps the pixels crisp when scaled.
 
@@ -222,7 +222,9 @@ original tile maps and two formation palettes. [NES formation drawing routines](
 The focused `i/savegame/battle-graphics` manifest reads the tiles, formations,
 boss layouts and palettes from the configured ROM. Use
 `EnemyGraphics::fromFile($romPath)->getSprite($id)` for the same PNG in PHP.
-Invalid enemy IDs return HTTP 400. An unavailable or invalid ROM returns HTTP 503.
+Unknown sprite paths return HTTP 404. An unavailable or invalid ROM returns
+HTTP 503. The query form `i/gfx/enemy?enemy=51` is also supported. It defaults
+to 0 (IMP) and returns HTTP 400 for invalid IDs.
 
 ## Binary extraction and implemented behavior
 

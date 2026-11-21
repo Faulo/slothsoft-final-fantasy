@@ -15,7 +15,7 @@
             <custom-asset name="cursor" executable-builder="Slothsoft\FinalFantasy\I\MenuCursorBuilder" />
             <custom-asset name="items" executable-builder="Slothsoft\FinalFantasy\I\ItemIconBuilder" />
             <custom-asset name="class" executable-builder="Slothsoft\FinalFantasy\I\ClassSpriteBuilder" parameter-filter="Slothsoft\FinalFantasy\I\ClassSpriteParameters" />
-            <custom-asset name="enemy" executable-builder="Slothsoft\FinalFantasy\I\EnemySpriteBuilder" parameter-filter="Slothsoft\FinalFantasy\I\EnemySpriteParameters" />
+            <custom-asset name="enemy" executable-builder="Slothsoft\FinalFantasy\I\EnemySpriteBuilder" parameter-filter="Slothsoft\FinalFantasy\I\EnemySpriteParameters" path-resolver="Slothsoft\FinalFantasy\I\EnemySpritePathResolver" />
         </directory>
         <directory name="api">
             <custom-asset name="data" executable-builder="Slothsoft\FinalFantasy\I\PageDataBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\DenyAllParameterFilter" />

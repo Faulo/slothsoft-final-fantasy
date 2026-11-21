@@ -15,8 +15,9 @@ use Slothsoft\FinalFantasy\Configuration;
 
 final class EnemySpriteBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
-        $id = (string) $args->get('enemy', '0');
-        if (! preg_match('/^(?:0|[1-9][0-9]{0,2})$/D', $id) || (int) $id > 127) {
+        $name = $context->getUrlPath()->getName();
+        $id = $name === 'enemy' ? (string) $args->get('enemy', '0') : $name;
+        if (! EnemySpriteParameters::isValidId($id)) {
             throw new HttpStatusException('Choose an enemy ID from 0 to 127.', 400);
         }
         $path = Configuration::getRomPath('i');
