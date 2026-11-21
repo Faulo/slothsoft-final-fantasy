@@ -109,6 +109,7 @@ Composer registers the Farah module `slothsoft@final-fantasy`.
 | `farah://slothsoft@final-fantasy/i/savegame/equipment`    | SRAM equipment specification                                         |
 | `farah://slothsoft@final-fantasy/i/font`                  | ROM-derived TrueType font                                            |
 | `farah://slothsoft@final-fantasy/i/gfx/class?class=2`     | Black Belt battle sprite sheet (class IDs 0–11)                      |
+| `farah://slothsoft@final-fantasy/i/gfx/enemy?enemy=51`    | PHANTOM battle sprite (enemy IDs 0–127)                              |
 | `farah://slothsoft@final-fantasy/i/gfx/items`             | Item-name icon sheet from the menu font                              |
 | `farah://slothsoft@final-fantasy/i/gfx/cursor`            | Transparent 16x16 menu hand from the original ROM                    |
 
@@ -202,6 +203,26 @@ accessible label. Existing `@name` text fallbacks remain available to consumers.
 Hosts render item names as plain Unicode text, including pictograms in their
 original position. The dynamic font maps those characters to the ROM tiles.
 The PNG sheet is also available for standalone icon previews.
+
+## Enemy graphics
+
+Use `/slothsoft@final-fantasy/i/gfx/enemy?enemy=51` as the image URL for
+PHANTOM. The `enemy` parameter uses the zero-based `sf1:enemy/@id` from the
+XML catalog and defaults to 0 (IMP). Each image is a transparent PNG at the
+original tile dimensions. Regular enemies use 32×32 or 48×48 pixels, the
+Fiends use 64×64 pixels, and CHAOS uses 112×96 pixels. The `ff-pixel-art` CSS
+class keeps the pixels crisp when scaled.
+
+The renderer selects the first ROM formation that lists the enemy with a
+positive maximum group size on either side. Boss formations assign their
+enemy directly. This provides a stable reference sprite when formations
+assign different palettes to the same enemy. The Fiends and CHAOS use their
+original tile maps and two formation palettes. [NES formation drawing routines](https://github.com/Entroper/FF1Disassembly/blob/ea16eae0dc214eca85ad629cd8b778e3371797f7/Final%20Fantasy%20Disassembly/bank_0B.asm#L2103-L2511)
+
+The focused `i/savegame/battle-graphics` manifest reads the tiles, formations,
+boss layouts and palettes from the configured ROM. Use
+`EnemyGraphics::fromFile($romPath)->getSprite($id)` for the same PNG in PHP.
+Invalid enemy IDs return HTTP 400. An unavailable or invalid ROM returns HTTP 503.
 
 ## Binary extraction and implemented behavior
 

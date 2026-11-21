@@ -9,7 +9,7 @@ use Slothsoft\Core\FileSystem;
 use Slothsoft\Savegame\Node\ArchiveParser\ArchiveExtractorInterface;
 use SplFileInfo;
 
-/** Container decoding only; game tables and pointers are described by rom.xml. */
+/** Container decoding only. Savegame manifests describe the game tables and pointers. */
 final class NesArchiveExtractor implements ArchiveExtractorInterface {
     public const US_PRG_SHA256 = 'fa456d852372173ea31b192459ba1a2026f779df67793327ba6e132476c1d034';
     

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<savegame xmlns="http://schema.slothsoft.net/savegame/editor" version="0.4">
+    <archive path="game.nes" type="NES">
+        <file file-name="1">
+            <!-- PRG-relative offsets from banks 07–08 (CHR), 0B (formations and layouts), and 0C (palettes). -->
+            <binary name="battle-tiles" position="0x1C000" size="16 * 0x800" />
+            <binary name="formations" position="0x2C400" size="128 * 16" />
+            <binary name="fiend-layouts" position="0x2D2E0" size="4 * 0x50" />
+            <binary name="chaos-layout" position="0x2D420" size="0xB8" />
+            <binary name="palettes" position="0x30F20" size="64 * 4" />
+        </file>
+    </archive>
+</savegame>

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   attributes and effect descriptions.
 - The XML API includes all 128 enemy records with stats, AI rates and ordered
   references to their spells and abilities.
+- A transparent enemy sprite PNG endpoint renders the original battles'
+  graphics and palettes for all 128 enemy IDs, including the Fiends and CHAOS.
 
 ### Changed
 

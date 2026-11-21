@@ -6,7 +6,7 @@ namespace Slothsoft\FinalFantasy\I;
 use InvalidArgumentException;
 use RuntimeException;
 
-/** NES 8x8 planar tiles decoded as class poses or a horizontal menu glyph strip. */
+/** NES 8x8 planar tiles rendered as tile grids or class poses. */
 final class NesSpriteSheet {
     public const WIDTH = 128;
     public const HEIGHT = 24;
@@ -49,15 +49,32 @@ final class NesSpriteSheet {
         return self::toTileGrid($tiles, $palette, intdiv(strlen($tiles), 16), $transparent);
     }
     
-    /** Complete tiles in row-major order, with sprite color zero transparent by default. */
-    public static function toTileGrid(string $tiles, string $palette, int $columns, int $transparent = 0): string {
+    /** Row-major tiles. Palette assignments optionally select a four-color palette for each tile. */
+    public static function toTileGrid(string $tiles, string $palette, int $columns, int $transparent = 0, ?string $tilePalettes = null): string {
+        $paletteColors = strlen($palette);
         if ($tiles === '' || strlen($tiles) % 16 !== 0 || strlen($tiles) > 4096
-            || strlen($palette) !== 4 || $transparent < 0 || $transparent > 3) {
-            throw new InvalidArgumentException('Expected complete NES tiles, four palette entries and a transparency index from 0 to 3.');
+            || $paletteColors < 4 || $paletteColors > 256 || $paletteColors % 4 !== 0
+            || ($tilePalettes === null && $paletteColors !== 4) || $transparent < 0 || $transparent > 3) {
+            throw new InvalidArgumentException('Expected complete NES tiles, four-color palettes and a transparency index from 0 to 3.');
         }
         $count = intdiv(strlen($tiles), 16);
         if ($columns < 1 || $columns > $count || $count % $columns !== 0) {
             throw new InvalidArgumentException('Expected a whole number of tile rows.');
+        }
+        $tilePalettes ??= str_repeat("\0", $count);
+        if (strlen($tilePalettes) !== $count) {
+            throw new InvalidArgumentException('Expected one palette assignment per tile.');
+        }
+        $paletteIndices = [];
+        for ($base = 0; $base < $paletteColors; $base += 4) {
+            $indices = pack('C4', $base, $base + 1, $base + 2, $base + 3);
+            $indices[$transparent] = chr($transparent);
+            $paletteIndices[] = $indices;
+        }
+        $tileIndices = [];
+        foreach (str_split($tilePalettes) as $assignment) {
+            $tileIndices[] = $paletteIndices[ord($assignment)]
+                ?? throw new InvalidArgumentException('A tile references a missing palette.');
         }
         $height = intdiv($count, $columns) * 8;
         $scanlines = '';
@@ -65,8 +82,9 @@ final class NesSpriteSheet {
             $scanlines .= "\0";
             for ($column = 0; $column < $columns; $column++) {
                 $tile = intdiv($y, 8) * $columns + $column;
+                $indices = $tileIndices[$tile];
                 for ($x = 0; $x < 8; $x++) {
-                    $scanlines .= self::pixel($tiles, $tile * 16 + $y % 8, $x);
+                    $scanlines .= $indices[ord(self::pixel($tiles, $tile * 16 + $y % 8, $x))];
                 }
             }
         }

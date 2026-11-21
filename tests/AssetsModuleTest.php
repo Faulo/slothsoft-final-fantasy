@@ -25,9 +25,10 @@ final class AssetsModuleTest extends AbstractModuleTest {
         $assets = parent::assetLocalUrlProvider();
         $rom = Configuration::getRomPath('i');
         if ($rom === null || ! is_file($rom) || ! is_readable($rom)) {
-            // Unlike XML pages, PNG assets require a private ROM. ClassSpriteTest covers
-            // their lookup and 503 contract without it, and actual PNG results with it.
+            // PNG and font assets require a private ROM. Dedicated tests cover their lookup,
+            // unavailable responses and actual rendered results.
             unset($assets['farah://slothsoft@final-fantasy/i/gfx/class']);
+            unset($assets['farah://slothsoft@final-fantasy/i/gfx/enemy']);
             unset($assets['farah://slothsoft@final-fantasy/i/gfx/items']);
             unset($assets['farah://slothsoft@final-fantasy/i/gfx/cursor']);
             unset($assets['farah://slothsoft@final-fantasy/i/font']);
