@@ -61,14 +61,14 @@ final class EnemySpriteTest extends TestCase {
         }
     }
     
-    public function testQueryUrlRemainsCompatibleAndPathIdTakesPrecedence(): void {
-        $legacyUrl = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy');
-        $pathUrl = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy/51');
-        $legacy = (new LookupAssetStrategy())->process((new ServerRequest('GET', $legacyUrl))->withQueryParams(['enemy' => '51']));
-        $path = (new LookupAssetStrategy())->process((new ServerRequest('GET', $pathUrl))->withQueryParams(['enemy' => '0']));
-        self::assertSame(200, $legacy->getStatusCode());
-        self::assertSame(200, $path->getStatusCode());
-        self::assertSame((string) $legacy->getBody(), (string) $path->getBody());
+    public function testSpriteIdComesFromTheAssetPath(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy/51');
+        $request = new ServerRequest('GET', $url);
+        $sprite = (new LookupAssetStrategy())->process($request);
+        $withQuery = (new LookupAssetStrategy())->process($request->withQueryParams(['enemy' => '0']));
+        self::assertSame(200, $sprite->getStatusCode());
+        self::assertSame(200, $withQuery->getStatusCode());
+        self::assertSame((string) $sprite->getBody(), (string) $withQuery->getBody());
     }
     
     public function testRejectsUnknownSpritePaths(): void {
@@ -87,18 +87,6 @@ final class EnemySpriteTest extends TestCase {
         $this->expectExceptionCode(503);
         $this->expectExceptionMessage('Enemy graphics are currently unavailable.');
         Module::resolveToFileWriter($url);
-    }
-    
-    /** @dataProvider invalidEnemies */
-    public function testRejectsInvalidEnemy(string $enemy): void {
-        $this->expectException(HttpStatusException::class);
-        $this->expectExceptionCode(400);
-        Module::resolveToFileWriter(FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/enemy?enemy=' . rawurlencode($enemy)));
-    }
-    
-    /** @return list<array{string}> */
-    public function invalidEnemies(): array {
-        return [['-1'], ['128'], ['051'], ['51foo']];
     }
     
     /** @return array<string, string> */

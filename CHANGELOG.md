@@ -17,7 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   references to their spells and abilities.
 - A transparent enemy sprite PNG endpoint renders the original battles'
   graphics and palettes for all 128 enemy IDs, including the Fiends and CHAOS.
-  The ID can be passed as a path segment, as in `i/gfx/enemy/51`.
 
 ### Changed
 
@@ -25,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the query string. Consumers select presentation through their own manifest
   document names. The `view` query parameter and root XML attribute were removed.
 - Save-editor requests, including preview and download, now go to `i/api/editor`.
+- Class and enemy sprite IDs are selected by path, such as `i/gfx/class/2` and
+  `i/gfx/enemy/51`. Their parent paths return Farah XML indexes. The sprite query
+  parameters were removed.
 
 ## [1.1.1] - 2026-11-08
 

@@ -108,7 +108,7 @@ Composer registers the Farah module `slothsoft@final-fantasy`.
 | `farah://slothsoft@final-fantasy/i/savegame/rom`          | ROM extraction specification                                         |
 | `farah://slothsoft@final-fantasy/i/savegame/equipment`    | SRAM equipment specification                                         |
 | `farah://slothsoft@final-fantasy/i/font`                  | ROM-derived TrueType font                                            |
-| `farah://slothsoft@final-fantasy/i/gfx/class?class=2`     | Black Belt battle sprite sheet (class IDs 0–11)                      |
+| `farah://slothsoft@final-fantasy/i/gfx/class/2`           | Black Belt battle sprite sheet (class IDs 0–11)                      |
 | `farah://slothsoft@final-fantasy/i/gfx/enemy/51`          | PHANTOM battle sprite (enemy IDs 0–127)                              |
 | `farah://slothsoft@final-fantasy/i/gfx/items`             | Item-name icon sheet from the menu font                              |
 | `farah://slothsoft@final-fantasy/i/gfx/cursor`            | Transparent 16x16 menu hand from the original ROM                    |
@@ -191,8 +191,9 @@ PNG encoding uses zlib, without requiring GD, ImageMagick or an external convert
 The CSS utilities crop a single pose at the selected scale. Use
 `data-allowed="false"` to dim an unavailable class sprite. Hosts supply the
 class names and equip/learn descriptions from the XML data. The public HTTP asset
-is `/slothsoft@final-fantasy/i/gfx/class?class=2`; invalid class IDs return 400 and
-unavailable ROMs return 503. The default class ID is 0 (Fighter).
+is `/slothsoft@final-fantasy/i/gfx/class/2`. The directory at `i/gfx/class/`
+lists all 12 class sprites as a Farah XML index. Invalid class paths return
+HTTP 404 and unavailable ROMs return HTTP 503.
 
 Item icons use the same on-demand PNG pipeline. The 112×8 sheet contains the
 fourteen menu-font tiles D4–E1 in ROM order. The manifest reads both their pixels
@@ -222,9 +223,10 @@ original tile maps and two formation palettes. [NES formation drawing routines](
 The focused `i/savegame/battle-graphics` manifest reads the tiles, formations,
 boss layouts and palettes from the configured ROM. Use
 `EnemyGraphics::fromFile($romPath)->getSprite($id)` for the same PNG in PHP.
-Unknown sprite paths return HTTP 404. An unavailable or invalid ROM returns
-HTTP 503. The query form `i/gfx/enemy?enemy=51` is also supported. It defaults
-to 0 (IMP) and returns HTTP 400 for invalid IDs.
+The directory at `i/gfx/enemy/` lists all 128 enemy sprites as a Farah XML
+index. Both sprite directories use the ID in the path and publish their
+indexes independently of ROM availability. Unknown paths return HTTP 404.
+An unavailable or invalid ROM returns HTTP 503 for sprite requests.
 
 ## Binary extraction and implemented behavior
 

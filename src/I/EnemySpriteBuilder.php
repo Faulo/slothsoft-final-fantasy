@@ -15,17 +15,13 @@ use Slothsoft\FinalFantasy\Configuration;
 
 final class EnemySpriteBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
-        $name = $context->getUrlPath()->getName();
-        $id = $name === 'enemy' ? (string) $args->get('enemy', '0') : $name;
-        if (! EnemySpriteParameters::isValidId($id)) {
-            throw new HttpStatusException('Choose an enemy ID from 0 to 127.', 400);
-        }
+        $id = (int) $context->getUrlPath()->getName();
         $path = Configuration::getRomPath('i');
         if ($path === null || ! is_file($path) || ! is_readable($path)) {
             throw new HttpStatusException('Enemy graphics are currently unavailable.', 503);
         }
         try {
-            $png = EnemyGraphics::fromFile($path)->getSprite((int) $id);
+            $png = EnemyGraphics::fromFile($path)->getSprite($id);
         } catch (Exception) {
             throw new HttpStatusException('Enemy graphics are currently unavailable.', 503);
         }

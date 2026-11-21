@@ -6,6 +6,7 @@ namespace Slothsoft\FinalFantasy;
 use DOMDocument;
 use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
+use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
@@ -27,8 +28,11 @@ final class AssetsModuleTest extends AbstractModuleTest {
         if ($rom === null || ! is_file($rom) || ! is_readable($rom)) {
             // PNG and font assets require a private ROM. Dedicated tests cover their lookup,
             // unavailable responses and actual rendered results.
-            unset($assets['farah://slothsoft@final-fantasy/i/gfx/class']);
-            unset($assets['farah://slothsoft@final-fantasy/i/gfx/enemy']);
+            foreach (array_keys($assets) as $url) {
+                if (preg_match('~^farah://slothsoft@final-fantasy/i/gfx/(?:class|enemy)/[0-9]+$~D', $url)) {
+                    unset($assets[$url]);
+                }
+            }
             unset($assets['farah://slothsoft@final-fantasy/i/gfx/items']);
             unset($assets['farah://slothsoft@final-fantasy/i/gfx/cursor']);
             unset($assets['farah://slothsoft@final-fantasy/i/font']);
@@ -40,13 +44,36 @@ final class AssetsModuleTest extends AbstractModuleTest {
     /** @dataProvider assetLinkProvider */
     public function testAssetHasValidLink(string $context, string $link): void {
         $rom = Configuration::getRomPath('i');
-        if (str_starts_with($link, '/slothsoft@final-fantasy/i/gfx/map?') && ($rom === null || ! is_readable($rom))) {
+        if (($rom === null || ! is_readable($rom)) && (str_starts_with($link, '/slothsoft@final-fantasy/i/gfx/map?')
+                || preg_match('~^/slothsoft@final-fantasy/i/gfx/(?:class|enemy)/[0-9]+$~D', $link))) {
             $this->expectException(\Slothsoft\Farah\Exception\HttpStatusException::class);
             $this->expectExceptionCode(503);
             Module::resolveToResult(FarahUrl::createFromReference('farah:/' . $link));
             return;
         }
         parent::testAssetHasValidLink($context, $link);
+    }
+    
+    /** @runInSeparateProcess */
+    public function testSpriteDirectoryIndexesListChildAssetsWithoutRom(): void {
+        Configuration::setRomPath('i', null);
+        foreach (['class' => 12, 'enemy' => 128] as $type => $count) {
+            $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/' . $type);
+            $request = (new ServerRequest('GET', $url))->withQueryParams([$type => '1']);
+            $response = (new LookupAssetStrategy())->process($request);
+            self::assertSame(200, $response->getStatusCode());
+            self::assertSame('application/xml', explode(';', $response->getHeaderLine('Content-Type'))[0]);
+            $document = new DOMDocument();
+            self::assertTrue($document->loadXML((string) $response->getBody()));
+            $xpath = new DOMXPath($document);
+            $xpath->registerNamespace('sfm', DOMHelper::NS_FARAH_MODULE);
+            $children = XmlElements::query($xpath, '/sfm:fragment-info/sfm:manifest-info');
+            self::assertCount($count, $children);
+            foreach ($children as $id => $child) {
+                self::assertSame((string) $id, $child->getAttribute('name'));
+                self::assertSame('/slothsoft@final-fantasy/i/gfx/' . $type . '/' . $id, $child->getAttribute('href'));
+            }
+        }
     }
     
     public function testDomainSchemaResolvesAtItsNamespaceLocation(): void {

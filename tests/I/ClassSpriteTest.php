@@ -20,9 +20,10 @@ final class ClassSpriteTest extends TestCase {
         }
         $hashes = [];
         for ($class = 0; $class < 12; $class++) {
-            $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/class?class=' . $class);
-            self::assertSame('/i/gfx/class', (string) Module::resolveToAsset($url)->getUrlPath());
-            $request = (new ServerRequest('GET', $url))->withQueryParams(['class' => (string) $class]);
+            $path = '/i/gfx/class/' . $class;
+            $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy' . $path);
+            self::assertSame($path, (string) Module::resolveToAsset($url)->getUrlPath());
+            $request = (new ServerRequest('GET', $url))->withQueryParams(['class' => '0']);
             $response = (new LookupAssetStrategy())->process($request);
             self::assertSame(200, $response->getStatusCode());
             self::assertSame('image/png', explode(';', $response->getHeaderLine('Content-Type'))[0]);
@@ -37,8 +38,8 @@ final class ClassSpriteTest extends TestCase {
     
     public function testMissingRomDoesNotLeakItsPath(): void {
         Configuration::setRomPath('i', '/private/missing-game.nes');
-        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/class?class=2');
-        self::assertSame('/i/gfx/class', (string) Module::resolveToAsset($url)->getUrlPath());
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/class/2');
+        self::assertSame('/i/gfx/class/2', (string) Module::resolveToAsset($url)->getUrlPath());
         $this->expectException(HttpStatusException::class);
         $this->expectExceptionCode(503);
         $this->expectExceptionMessage('Class graphics are currently unavailable.');
@@ -47,13 +48,13 @@ final class ClassSpriteTest extends TestCase {
     
     /** @dataProvider invalidClasses */
     public function testRejectsInvalidClass(string $class): void {
-        $this->expectException(HttpStatusException::class);
-        $this->expectExceptionCode(400);
-        Module::resolveToFileWriter(FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/class?class=' . rawurlencode($class)));
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/gfx/class/' . $class);
+        $response = (new LookupAssetStrategy())->process(new ServerRequest('GET', $url));
+        self::assertSame(404, $response->getStatusCode());
     }
     
     /** @return list<array{string}> */
     public function invalidClasses(): array {
-        return [['-1'], ['12'], ['2foo'], ['../2']];
+        return [['-1'], ['12'], ['02'], ['2foo'], ['2/0']];
     }
 }
