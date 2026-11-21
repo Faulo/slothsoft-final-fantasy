@@ -77,6 +77,35 @@
                                  effect="{sse:integer[@name='effect']/@value}" />
                 </xsl:for-each>
             </sf1:abilities>
+            <sf1:enemies>
+                <xsl:for-each select="$file/sse:instruction[@name='enemies']/sse:group">
+                    <xsl:variable name="index" select="position()" />
+                    <xsl:variable name="ai-id" select="sse:integer[@name='ai-id']/@value" />
+                    <xsl:variable name="ai" select="$file/sse:instruction[@name='enemy-ai']/sse:group[$ai-id + 1]" />
+                    <xsl:variable name="spell-rate" select="sum($ai/sse:integer[@name='spell-rate']/@value)" />
+                    <xsl:variable name="ability-rate" select="sum($ai/sse:integer[@name='ability-rate']/@value)" />
+                    <sf1:enemy id="{$index - 1}" name="{$file/sse:instruction[@name='enemy-names']/sse:group[$index]/sse:string/@value}"
+                               experience="{sse:integer[@name='experience']/@value}" gold="{sse:integer[@name='gold']/@value}"
+                               hp="{sse:integer[@name='hp']/@value}" morale="{sse:integer[@name='morale']/@value}"
+                               evade="{sse:integer[@name='evade']/@value}" absorb="{sse:integer[@name='absorb']/@value}"
+                               hits="{sse:integer[@name='hits']/@value}" hit="{sse:integer[@name='hit']/@value}"
+                               damage="{sse:integer[@name='damage']/@value}" critical="{sse:integer[@name='critical']/@value}"
+                               stored-attack-element-mask="{sse:integer[@name='stored-attack-element-mask']/@value}"
+                               attack-ailment-mask="{sse:integer[@name='attack-ailment-mask']/@value}"
+                               category-mask="{sse:integer[@name='category-mask']/@value}"
+                               magic-defense="{sse:integer[@name='magic-defense']/@value}"
+                               weakness-mask="{sse:integer[@name='weakness-mask']/@value}"
+                               resistance-mask="{sse:integer[@name='resistance-mask']/@value}"
+                               ai-id="{$ai-id}" spell-rate="{$spell-rate}" ability-rate="{$ability-rate}">
+                        <xsl:for-each select="$ai[$spell-rate &gt; 0]/sse:instruction[@name='spell-slots']/sse:group[not(sse:integer/@value = 255 or preceding-sibling::sse:group/sse:integer/@value = 255)]">
+                            <sf1:spell-ref id="{sse:integer/@value + 1}" />
+                        </xsl:for-each>
+                        <xsl:for-each select="$ai[$ability-rate &gt; 0]/sse:instruction[@name='ability-slots']/sse:group[not(sse:integer/@value = 255 or preceding-sibling::sse:group/sse:integer/@value = 255)]">
+                            <sf1:ability-ref id="{sse:integer/@value}" />
+                        </xsl:for-each>
+                    </sf1:enemy>
+                </xsl:for-each>
+            </sf1:enemies>
             <sf1:spell-rules
                 base-hit="{$file/sse:integer[@name='magic-base-hit-low']/@value + 256 * $file/sse:integer[@name='magic-base-hit-high']/@value}"
                 roll-max="{$file/sse:integer[@name='magic-roll-max']/@value}"

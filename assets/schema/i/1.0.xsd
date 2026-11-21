@@ -10,12 +10,13 @@
                 <ssv:namespace>http://schema.slothsoft.net/final-fantasy/i</ssv:namespace>
                 <ssv:author email="daniel.lio.schulz@gmail.com">Daniel Schulz</ssv:author>
                 <ssv:description><![CDATA[
-This namespace describes game data extracted from the original US NES release of Final Fantasy I: classes, weapons, armor, spells, enemy abilities, class permissions, and equipment save-editor state.
+This namespace describes game data extracted from the original US NES release of Final Fantasy I: classes, weapons, armor, spells, enemies and their abilities, class permissions, and equipment save-editor state.
                 ]]></ssv:description>
                 <ssv:changelog><![CDATA[
 *** Version 1.0 ***
     R20261121
         - optional enemy abilities catalog
+        - optional enemy catalog with spell and ability references
         - optional source attribute on effect descriptions
         - omitted the presentation view attribute from the document root
     R20261108
@@ -42,6 +43,11 @@ This namespace describes game data extracted from the original US NES release of
     <xs:simpleType name="spellReference">
         <xs:restriction base="xs:unsignedByte">
             <xs:maxInclusive value="64" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="abilityId">
+        <xs:restriction base="xs:unsignedByte">
+            <xs:maxInclusive value="25" />
         </xs:restriction>
     </xs:simpleType>
     <xs:complexType name="classReference">
@@ -148,15 +154,50 @@ This namespace describes game data extracted from the original US NES release of
         <xs:sequence>
             <xs:element name="effect-description" type="sf1:effectDescription" />
         </xs:sequence>
+        <xs:attribute name="id" type="sf1:abilityId" use="required" />
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attributeGroup ref="sf1:battleEffect" />
+    </xs:complexType>
+    <xs:complexType name="enemy">
+        <xs:sequence>
+            <xs:element name="spell-ref" minOccurs="0" maxOccurs="8">
+                <xs:complexType>
+                    <xs:attribute name="id" type="sf1:spellReference" use="required" />
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="ability-ref" minOccurs="0" maxOccurs="4">
+                <xs:complexType>
+                    <xs:attribute name="id" type="sf1:abilityId" use="required" />
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
         <xs:attribute name="id" use="required">
             <xs:simpleType>
                 <xs:restriction base="xs:unsignedByte">
-                    <xs:maxInclusive value="25" />
+                    <xs:maxInclusive value="127" />
                 </xs:restriction>
             </xs:simpleType>
         </xs:attribute>
         <xs:attribute name="name" type="xs:string" use="required" />
-        <xs:attributeGroup ref="sf1:battleEffect" />
+        <xs:attribute name="experience" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="gold" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="hp" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="morale" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="evade" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="absorb" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="hits" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="hit" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="damage" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="critical" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="stored-attack-element-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="attack-ailment-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="category-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="magic-defense" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="weakness-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="resistance-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="ai-id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="spell-rate" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="ability-rate" type="xs:unsignedByte" use="required" />
     </xs:complexType>
     <xs:simpleType name="slotIndex">
         <xs:restriction base="xs:unsignedByte">
@@ -266,6 +307,13 @@ This namespace describes game data extracted from the original US NES release of
                             </xs:sequence>
                         </xs:complexType>
                     </xs:element>
+                    <xs:element name="enemies" minOccurs="0">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="enemy" type="sf1:enemy" minOccurs="128" maxOccurs="128" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
                     <xs:element name="spell-rules" minOccurs="0">
                         <xs:complexType>
                             <xs:sequence>
@@ -303,6 +351,22 @@ This namespace describes game data extracted from the original US NES release of
             <xs:selector xpath="sf1:abilities/sf1:ability" />
             <xs:field xpath="@id" />
         </xs:key>
+        <xs:key name="spellId">
+            <xs:selector xpath="sf1:spells/sf1:spell" />
+            <xs:field xpath="@id" />
+        </xs:key>
+        <xs:key name="enemyId">
+            <xs:selector xpath="sf1:enemies/sf1:enemy" />
+            <xs:field xpath="@id" />
+        </xs:key>
+        <xs:keyref name="enemySpell" refer="sf1:spellId">
+            <xs:selector xpath="sf1:enemies/sf1:enemy/sf1:spell-ref" />
+            <xs:field xpath="@id" />
+        </xs:keyref>
+        <xs:keyref name="enemyAbility" refer="sf1:abilityId">
+            <xs:selector xpath="sf1:enemies/sf1:enemy/sf1:ability-ref" />
+            <xs:field xpath="@id" />
+        </xs:keyref>
         <xs:keyref name="weaponClass" refer="sf1:classId">
             <xs:selector xpath="sf1:weapons/sf1:weapon/sf1:class-ref" />
             <xs:field xpath="@id" />

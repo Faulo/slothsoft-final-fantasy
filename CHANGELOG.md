@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pointing to the relevant US NES disassembly comments.
 - The XML API exposes all 26 original US NES enemy abilities, with battle
   attributes and effect descriptions.
+- The XML API includes all 128 enemy records with stats, AI rates and ordered
+  references to their spells and abilities.
 
 ### Changed
 

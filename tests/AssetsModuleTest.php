@@ -13,6 +13,7 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Module\AbstractModuleTest;
 use Slothsoft\FinalFantasy\I\GameData;
 use Slothsoft\FinalFantasy\I\NesSpriteSheet;
+use Slothsoft\FinalFantasy\I\XmlElements;
 
 final class AssetsModuleTest extends AbstractModuleTest {
     protected static function getManifestAuthority(): FarahUrlAuthority {
@@ -97,6 +98,36 @@ final class AssetsModuleTest extends AbstractModuleTest {
         self::assertSame(2.0, $xpath->evaluate('count(//sf1:ability[@name="POISON"])'));
         self::assertSame('Inflicts Stone on each party member.', $xpath->evaluate('string(//sf1:ability[@id="14"][@name="POISON"]/sf1:effect-description/sf1:line)'));
         self::assertSame('Deals 68-136 Poison, Stone damage to each party member.', $xpath->evaluate('string(//sf1:ability[@id="16"][@name="POISON"]/sf1:effect-description/sf1:line)'));
+    }
+    
+    /** @runInSeparateProcess */
+    public function testCatalogResolvesEnemyStatsAndOrderedSpellbooks(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
+        self::assertSame('/i/api/data', (string) Module::resolveToAsset($url)->getUrlPath());
+        $document = Module::resolveToDOMWriter($url)->toDocument();
+        self::assertTrue($document->schemaValidate(dirname(__DIR__) . '/assets/schema/i/1.0.xsd'));
+        $xpath = new DOMXPath($document);
+        $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
+        self::assertSame(128.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:enemies/sf1:enemy)'));
+        self::assertSame(1.0, $xpath->evaluate('count(//sf1:enemy[@id="0"][@name="IMP"][@ai-id="255"][@spell-rate="0"][@ability-rate="0"][not(*)])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//sf1:enemy[@id="127"][@name="CHAOS"][@hp="2000"])'));
+        self::assertSame(2.0, $xpath->evaluate('count(//sf1:enemy[@name="LICH"])'));
+        $agama = '//sf1:enemy[@id="7"][@name="AGAMA"][@experience="2472"][@gold="1200"][@hp="296"][@morale="200"][@ai-id="1"][@evade="36"][@absorb="18"][@hits="2"][@hit="74"][@damage="31"][@critical="1"][@stored-attack-element-mask="0"][@attack-ailment-mask="0"][@category-mask="2"][@magic-defense="143"][@weakness-mask="32"][@resistance-mask="16"][@spell-rate="0"][@ability-rate="32"]';
+        self::assertCount(4, XmlElements::query($xpath, $agama . '/sf1:ability-ref[@id="1"]'));
+        self::assertSame('HEAT', $xpath->evaluate('string(//sf1:ability[@id = ' . $agama . '/sf1:ability-ref/@id]/@name)'));
+        $phantom = '//sf1:enemy[@name="PHANTOM"][@spell-rate="64"][@ability-rate="64"]';
+        self::assertCount(8, XmlElements::query($xpath, $phantom . '/sf1:spell-ref'));
+        self::assertSame('XFER', $xpath->evaluate('string(//sf1:spell[@id = ' . $phantom . '/sf1:spell-ref[3]/@id]/@name)'));
+        self::assertSame('BRAK', $xpath->evaluate('string(//sf1:spell[@id = ' . $phantom . '/sf1:spell-ref[4]/@id]/@name)'));
+        self::assertCount(4, XmlElements::query($xpath, $phantom . '/sf1:ability-ref[@id="9"]'));
+        $jimera = '//sf1:enemy[@name="JIMERA"]/sf1:ability-ref';
+        self::assertCount(4, XmlElements::query($xpath, $jimera));
+        self::assertCount(2, XmlElements::query($xpath, $jimera . '[position() mod 2 = 1][@id="13"]'));
+        self::assertCount(2, XmlElements::query($xpath, $jimera . '[position() mod 2 = 0][@id="14"]'));
+        self::assertSame('CREMATE', $xpath->evaluate('string(//sf1:ability[@id = ' . $jimera . '[1]/@id]/@name)'));
+        self::assertSame('POISON', $xpath->evaluate('string(//sf1:ability[@id = ' . $jimera . '[2]/@id]/@name)'));
+        self::assertSame(2.0, $xpath->evaluate('count(//sf1:enemy[@name="R.HYDRA"]/sf1:ability-ref[@id="13"])'));
+        self::assertSame(4.0, $xpath->evaluate('count(//sf1:enemy[@name="FrWOLF"]/sf1:ability-ref[@id="0"])'));
     }
     
     /** @runInSeparateProcess */

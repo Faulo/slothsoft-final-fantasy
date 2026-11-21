@@ -62,6 +62,22 @@ evasion-increase routine, benefiting enemies. XFER does not persist enemy
 resistance changes. CUR4 clears ailments in battle, but dead/stone allies cannot
 be selected; outside battle it restores HP without clearing ailments.
 
+## Enemy records and rotations
+
+The manifest reads the 128 enemy records at PRG offset `0x30520`, their name
+pointers at `0x2D4E0`, and the 44 AI scripts at `0x31020`. Enemy ID and
+ability ID are zero-based. Spell references add one to the ROM indexes to
+match the public spell catalog. Each script contains two raw action rates,
+eight spell slots and four ability slots. The engine tests the spell rate
+first and tests the ability rate when it skips spellcasting. Each test
+compares a roll from 0 through 128 with the corresponding rate.
+
+A slot with value `0xFF` ends that rotation. Entries before it stay in order
+and can repeat. An AI ID of `0xFF` gives the enemy empty rotations and zero
+rates. The `stored-attack-element-mask` attribute exposes byte `0x0E` of the
+enemy record. The physical attack routine reads `weakness-mask` for the
+attack's element in the US release.
+
 ## Sources
 
 Primary reference: [Disch's US disassembly, maintained by Entroper](https://github.com/Entroper/FF1Disassembly).
@@ -70,7 +86,10 @@ The implementation was checked against the configured US ROM operands.
 - [bank 0C](https://github.com/Entroper/FF1Disassembly/blob/master/Final%20Fantasy%20Disassembly/bank_0C.asm):
   `Battle_PrepareMagic`, `Battle_PlayerMagic_CastOnTarget`, `BtlMag_PerformSpellEffect`,
   all `BtlMag_Effect_*` handlers, `BtlMag_PrepHitAndDamage`, `MathBuf_Compare`,
-  `RandAX`, and player/enemy defender stat loading and saving.
+  `RandAX`, player/enemy defender stat loading and saving, and `Enemy_DoAi`
+  for enemy stats and spell and ability rotations.
+- [bank 0B](https://github.com/Entroper/FF1Disassembly/blob/master/Final%20Fantasy%20Disassembly/bank_0B.asm):
+  `data_EnemyNames` for the enemy name table.
 - [bank 0E](https://github.com/Entroper/FF1Disassembly/blob/master/Final%20Fantasy%20Disassembly/bank_0E.asm):
   `UseMagic_CURE` through `UseMagic_EXIT` for menu healing, revival and utility behavior.
 - [Constants.inc](https://github.com/Entroper/FF1Disassembly/blob/master/Final%20Fantasy%20Disassembly/Constants.inc):

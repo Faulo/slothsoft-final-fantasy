@@ -231,12 +231,21 @@ ROM-derived hit-roll constants, the HP threshold and menu healing ranges.
 The optional `source` attribute on `sf1:effect-description` cites the original US
 disassembly. TMPR, SABR and XFER include URLs pinned to the comments explaining
 their behavior.
+`SpellEffects` interprets parsed values without reading ROM offsets or producing
+HTML. See [spell mechanics and extraction sources](doc/spell-effects.md).
+
 `sf1:abilities` contains all 26 enemy battle abilities in ROM order, with
 zero-based IDs, raw accuracy, effectivity, element, target and effect values,
 and the same `sf1:effect-description` structure as spells. The two abilities
 named POISON have distinct IDs and effects.
-`SpellEffects` interprets parsed values without reading ROM offsets or producing
-HTML. See [spell mechanics and extraction sources](doc/spell-effects.md).
+
+`sf1:enemies` contains all 128 enemy records in ROM order. Each `sf1:enemy`
+has a zero-based ID, its original name, combat stats, rewards, masks and AI
+rates. Its `sf1:spell-ref/@id` and `sf1:ability-ref/@id` link to the spell
+and ability catalogs respectively. Each rotation preserves the ROM's order
+and repeated entries. Enemy names can repeat, so consumers should use IDs
+when linking to enemy records.
+
 The reference pages
 describe the original US implementation: weapon critical thresholds use the
 weapon IDs, ineffective elemental/enemy-category weapon bonuses are omitted,

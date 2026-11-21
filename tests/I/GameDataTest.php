@@ -40,6 +40,13 @@ final class GameDataTest extends TestCase {
         $prg = substr_replace($prg, "\x05\x09\xFF\x02", 0x30140, 4);
         $prg[0x3BCD1] = "\x03";
         $prg = substr_replace($prg, "\x11\x22\x44\x08\x10", 0x301E0, 5);
+        $prg = substr_replace($prg, pack('v2', 0xA900, 0xA920), 0x2D4E0, 4);
+        $prg = substr_replace($prg, substr($prg, 0x2BA00, 6), 0x2E900, 6);
+        $prg = substr_replace($prg, substr($prg, 0x2BA20, 5), 0x2E920, 5);
+        $prg[0x30520 + 7] = "\x03";
+        $prg[0x30520 + 20 + 7] = "\xFF";
+        // Valid IDs after each 0xFF exercise the game's end-of-rotation rule.
+        $prg = substr_replace($prg, "\x40\x20\x3B\x35\xFF\x15\xFF\xFF\xFF\xFF\xFF\x00\xFF\x0D\x0E\xFF", 0x31020 + 3 * 16, 16);
         $prg[0x33874] = chr(151);
         $prg[0x33A86] = chr(199);
         $prg[0x3386F] = chr(43);
@@ -90,6 +97,13 @@ final class GameDataTest extends TestCase {
         self::assertSame('48', $xpath->evaluate('string(//sf1:field-healing[@spell="1"]/@minimum)'));
         self::assertSame(1.0, $xpath->evaluate('count(//sf1:spell[@id="1"]/sf1:class-ref)'));
         self::assertSame('11', $xpath->evaluate('string(//sf1:spell[@id="1"]/sf1:class-ref/@id)'));
+        $enemy = '//sf1:enemy[@id="0"][@name="ALPHA"][@ai-id="3"][@spell-rate="64"][@ability-rate="32"]';
+        self::assertCount(2, XmlElements::query($xpath, $enemy . '/sf1:spell-ref'));
+        self::assertSame('60', $xpath->evaluate('string(' . $enemy . '/sf1:spell-ref[1]/@id)'));
+        self::assertSame('54', $xpath->evaluate('string(' . $enemy . '/sf1:spell-ref[2]/@id)'));
+        self::assertCount(1, XmlElements::query($xpath, $enemy . '/sf1:ability-ref'));
+        self::assertSame('0', $xpath->evaluate('string(' . $enemy . '/sf1:ability-ref/@id)'));
+        self::assertSame(1.0, $xpath->evaluate('count(//sf1:enemy[@id="1"][@name="BETA"][@ai-id="255"][not(*)])'));
         
         // Change only the source pointer: parsing and the domain transform must follow it.
         $prg = substr_replace($prg, pack('v', 0xBA20), 0x2B700 + 28 * 2, 2);

@@ -75,6 +75,36 @@
                 <integer name="target" position="3" size="1" />
                 <integer name="effect" position="4" size="1" />
             </repeat-group>
+            <!-- Enemy stats and AI tables from bank 0C. AI ID 0xFF means no script. -->
+            <repeat-group name="enemies" position="0x30520" group-count="128" group-size="20">
+                <integer name="experience" position="0" size="2" byte-order="little" />
+                <integer name="gold" position="2" size="2" byte-order="little" />
+                <integer name="hp" position="4" size="2" byte-order="little" />
+                <integer name="morale" position="6" size="1" />
+                <integer name="ai-id" position="7" size="1" />
+                <integer name="evade" position="8" size="1" />
+                <integer name="absorb" position="9" size="1" />
+                <integer name="hits" position="10" size="1" />
+                <integer name="hit" position="11" size="1" />
+                <integer name="damage" position="12" size="1" />
+                <integer name="critical" position="13" size="1" />
+                <integer name="stored-attack-element-mask" position="14" size="1" />
+                <integer name="attack-ailment-mask" position="15" size="1" />
+                <integer name="category-mask" position="16" size="1" />
+                <integer name="magic-defense" position="17" size="1" />
+                <integer name="weakness-mask" position="18" size="1" />
+                <integer name="resistance-mask" position="19" size="1" />
+            </repeat-group>
+            <repeat-group name="enemy-ai" position="0x31020" group-count="44" group-size="16">
+                <integer name="spell-rate" position="0" size="1" />
+                <integer name="ability-rate" position="1" size="1" />
+                <repeat-group name="spell-slots" position="2" group-count="8" group-size="1">
+                    <integer name="id" size="1" />
+                </repeat-group>
+                <repeat-group name="ability-slots" position="11" group-count="4" group-size="1">
+                    <integer name="id" size="1" />
+                </repeat-group>
+            </repeat-group>
             <!-- Immediate operands in the US spell routines, not replacement balance values. -->
             <integer name="magic-base-hit-low" position="0x33874" size="1" />
             <integer name="magic-base-hit-high" position="0x33879" size="1" />
@@ -120,6 +150,10 @@
             <repeat-group name="ability-names" position="0x2B600" group-count="26" group-size="2">
                 <integer name="pointer" size="2" byte-order="little" />
                 <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
+            </repeat-group>
+            <repeat-group name="enemy-names" position="0x2D4E0" group-count="128" group-size="2">
+                <integer name="pointer" size="2" byte-order="little" />
+                <string name="text" position-from="root" position="$pointer + 0x24000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
             </repeat-group>
             <repeat-group name="class-names" position="0x2B700 + 240 * 2" group-count="12" group-size="2">
                 <integer name="pointer" size="2" byte-order="little" />
