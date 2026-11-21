@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-21
+
 ### Added
 
 - Spell effect descriptions for TMPR, SABR and XFER include optional source URLs
@@ -92,7 +94,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PHPStan level 8 validation, cross-platform PHP integration tests and browser
   checks for the utility contract, with optional private-ROM integration tests.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/1.1.1...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/1.1.1...2.0.0
 [1.1.1]: https://github.com/Faulo/slothsoft-final-fantasy/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/Faulo/slothsoft-final-fantasy/releases/tag/1.0.0

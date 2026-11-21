@@ -7,7 +7,7 @@ the original US NES release of Final Fantasy I. Requires PHP 8.2 or later and
 ## Installation and private ROM configuration
 
 Add the Git repository to your application's Composer repositories and require
-the stable `slothsoft/final-fantasy` 1.1 release:
+the stable `slothsoft/final-fantasy` 2.0 release:
 
 ```json
 {
@@ -15,7 +15,7 @@ the stable `slothsoft/final-fantasy` 1.1 release:
         {"type": "vcs", "url": "https://github.com/Faulo/slothsoft-final-fantasy"}
     ],
     "require": {
-        "slothsoft/final-fantasy": "^1.1.0"
+        "slothsoft/final-fantasy": "^2.0.0"
     }
 }
 ```
