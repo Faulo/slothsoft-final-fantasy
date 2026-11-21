@@ -5,13 +5,20 @@ namespace Slothsoft\FinalFantasy\I;
 
 use DOMDocument;
 use DOMElement;
+use DOMException;
 use DOMXPath;
 
 /** Interprets the original US spell routines; all balance values come from the manifest. */
 final class SpellEffects {
     private const AILMENTS = [1 => 'Death', 2 => 'Stone', 4 => 'Poison', 8 => 'Blindness', 16 => 'Paralysis', 32 => 'Sleep', 64 => 'Silence', 128 => 'Confusion'];
     private const ELEMENTS = [1 => 'Status', 2 => 'Poison, Stone', 4 => 'Time', 8 => 'Death', 16 => 'Fire', 32 => 'Ice', 64 => 'Lightning', 128 => 'Earth'];
+    private const DISASSEMBLY_URL = 'https://github.com/Entroper/FF1Disassembly/blob/ea16eae0dc214eca85ad629cd8b778e3371797f7/Final%20Fantasy%20Disassembly/bank_0C.asm';
+    private const EFFECT_SOURCE_LINES = [
+        13 => '#L8066-L8068', // TMPR and SABR
+        17 => '#L8754-L8764' // XFER
+    ];
     
+    /** @throws DOMException */
     public static function appendTo(DOMDocument $document): void {
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
@@ -21,6 +28,10 @@ final class SpellEffects {
         }
         foreach (XmlElements::query($xpath, '/sf1:final-fantasy/sf1:spells/sf1:spell') as $spell) {
             $description = $document->createElementNS(GameData::XML_NAMESPACE, 'sf1:effect-description');
+            $sourceLines = self::EFFECT_SOURCE_LINES[(int) $spell->getAttribute('effect')] ?? null;
+            if ($sourceLines !== null) {
+                $description->setAttribute('source', self::DISASSEMBLY_URL . $sourceLines);
+            }
             foreach (self::describe($spell, $rules) as $text) {
                 $line = $document->createElementNS(GameData::XML_NAMESPACE, 'sf1:line');
                 $line->appendChild($document->createTextNode($text));

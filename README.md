@@ -216,6 +216,9 @@ Damage descriptions use "Deals X ... damage". Elements remain
 available through each spell's `element-mask`, without a separate description line. `getSpells()` also exposes these
 lines as `effectDescription`. The optional `sf1:spell-rules` element supplies
 ROM-derived hit-roll constants, the HP threshold and menu healing ranges.
+The optional `source` attribute on `sf1:effect-description` cites the original US
+disassembly. TMPR, SABR and XFER include URLs pinned to the comments explaining
+their behavior.
 `SpellEffects` interprets parsed values without reading ROM offsets or producing
 HTML. See [spell mechanics and extraction sources](doc/spell-effects.md).
 The reference pages

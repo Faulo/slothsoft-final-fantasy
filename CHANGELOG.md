@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Spell effect descriptions for TMPR, SABR and XFER include optional source URLs
+  pointing to the relevant US NES disassembly comments.
+
 ## [1.1.1] - 2026-11-08
 
 ### Fixed

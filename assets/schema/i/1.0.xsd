@@ -110,6 +110,7 @@ This namespace describes game data extracted from the original US NES release of
                     <xs:sequence>
                         <xs:element name="line" type="xs:string" minOccurs="1" maxOccurs="unbounded" />
                     </xs:sequence>
+                    <xs:attribute name="source" type="xs:anyURI" />
                 </xs:complexType>
             </xs:element>
         </xs:sequence>

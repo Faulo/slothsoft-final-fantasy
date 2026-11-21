@@ -62,6 +62,24 @@ final class AssetsModuleTest extends AbstractModuleTest {
     }
     
     /** @runInSeparateProcess */
+    public function testSpellDataResolvesWithSourcesForIneffectiveSpells(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data?view=spells');
+        self::assertSame('/i/api/data', (string) Module::resolveToAsset($url)->getUrlPath());
+        $document = Module::resolveToDOMWriter($url)->toDocument();
+        self::assertTrue($document->schemaValidate(dirname(__DIR__) . '/assets/schema/i/1.0.xsd'));
+        $xpath = new DOMXPath($document);
+        $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
+        self::assertSame('spells', $xpath->evaluate('string(/sf1:final-fantasy/@view)'));
+        self::assertSame(3.0, $xpath->evaluate('count(//sf1:effect-description[@source])'));
+        $disassembly = 'https://github.com/Entroper/FF1Disassembly/blob/ea16eae0dc214eca85ad629cd8b778e3371797f7/Final%20Fantasy%20Disassembly/bank_0C.asm';
+        foreach (['TMPR' => '#L8066-L8068', 'SABR' => '#L8066-L8068', 'XFER' => '#L8754-L8764'] as $spell => $lines) {
+            $description = '//sf1:spell[@name="' . $spell . '"]/sf1:effect-description';
+            self::assertSame($disassembly . $lines, $xpath->evaluate('string(' . $description . '/@source)'));
+            self::assertSame('No effect.', $xpath->evaluate('string(' . $description . '/sf1:line)'));
+        }
+    }
+    
+    /** @runInSeparateProcess */
     public function testDataWithoutConfiguredRomResolvesToValidUnavailableDocument(): void {
         Configuration::setRomPath('i', null);
         $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data?view=weapons');
