@@ -80,13 +80,14 @@
             <sf1:enemies>
                 <xsl:for-each select="$file/sse:instruction[@name='enemies']/sse:group">
                     <xsl:variable name="index" select="position()" />
+                    <xsl:variable name="morale" select="sse:integer[@name='morale']/@value" />
                     <xsl:variable name="ai-id" select="sse:integer[@name='ai-id']/@value" />
                     <xsl:variable name="ai" select="$file/sse:instruction[@name='enemy-ai']/sse:group[$ai-id + 1]" />
                     <xsl:variable name="spell-rate" select="sum($ai/sse:integer[@name='spell-rate']/@value)" />
                     <xsl:variable name="ability-rate" select="sum($ai/sse:integer[@name='ability-rate']/@value)" />
                     <sf1:enemy id="{$index - 1}" name="{$file/sse:instruction[@name='enemy-names']/sse:group[$index]/sse:string/@value}"
                                experience="{sse:integer[@name='experience']/@value}" gold="{sse:integer[@name='gold']/@value}"
-                               hp="{sse:integer[@name='hp']/@value}" morale="{sse:integer[@name='morale']/@value}"
+                               hp="{sse:integer[@name='hp']/@value}" morale="{$morale}"
                                evade="{sse:integer[@name='evade']/@value}" absorb="{sse:integer[@name='absorb']/@value}"
                                hits="{sse:integer[@name='hits']/@value}" hit="{sse:integer[@name='hit']/@value}"
                                damage="{sse:integer[@name='damage']/@value}" critical="{sse:integer[@name='critical']/@value}"
@@ -97,6 +98,17 @@
                                weakness-mask="{sse:integer[@name='weakness-mask']/@value}"
                                resistance-mask="{sse:integer[@name='resistance-mask']/@value}"
                                ai-id="{$ai-id}" spell-rate="{$spell-rate}" ability-rate="{$ability-rate}">
+                        <!-- With the lowest roll, an enemy flees when morale minus twice the leader's level is below 80. -->
+                        <xsl:if test="$morale &lt; 180">
+                            <xsl:attribute name="flee-min-leader-level">
+                                <xsl:choose>
+                                    <xsl:when test="$morale &lt; 82">1</xsl:when>
+                                    <xsl:otherwise>
+                                        <xsl:value-of select="floor(($morale - 80) div 2) + 1" />
+                                    </xsl:otherwise>
+                                </xsl:choose>
+                            </xsl:attribute>
+                        </xsl:if>
                         <xsl:for-each select="$ai[$spell-rate &gt; 0]/sse:instruction[@name='spell-slots']/sse:group[not(sse:integer/@value = 255 or preceding-sibling::sse:group/sse:integer/@value = 255)]">
                             <sf1:spell-ref id="{sse:integer/@value + 1}" />
                         </xsl:for-each>

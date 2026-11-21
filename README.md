@@ -205,7 +205,13 @@ Hosts render item names as plain Unicode text, including pictograms in their
 original position. The dynamic font maps those characters to the ROM tiles.
 The PNG sheet is also available for standalone icon previews.
 
-## Enemy graphics
+## Enemy data and graphics
+
+Each enemy has a starting `morale` and, if it can flee at that morale,
+`flee-min-leader-level` gives the lowest party leader level at which it can
+do so. The actual action depends on the turn's roll and current morale.
+FEAR can lower morale in battle. The formation's `no run` flag controls the
+party's own RUN command. [Enemy morale check](https://github.com/Entroper/FF1Disassembly/blob/ea16eae0dc214eca85ad629cd8b778e3371797f7/Final%20Fantasy%20Disassembly/bank_0C.asm#L6778-L6813), [Party escape check](https://github.com/Entroper/FF1Disassembly/blob/ea16eae0dc214eca85ad629cd8b778e3371797f7/Final%20Fantasy%20Disassembly/bank_0C.asm#L3762-L3767)
 
 Use `/slothsoft@final-fantasy/i/gfx/enemy/51` as the image URL for PHANTOM.
 The last path segment uses the zero-based `sf1:enemy/@id` from the XML

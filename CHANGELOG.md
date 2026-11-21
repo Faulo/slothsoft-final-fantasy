@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The XML API exposes all 26 original US NES enemy abilities, with battle
   attributes and effect descriptions.
 - The XML API includes all 128 enemy records with stats, AI rates and ordered
-  references to their spells and abilities.
+  references to their spells and abilities. Each enemy that can flee at its
+  starting morale gives the minimum party leader level for fleeing.
 - A transparent enemy sprite PNG endpoint renders the original battles'
   graphics and palettes for all 128 enemy IDs, including the Fiends and CHAOS.
 

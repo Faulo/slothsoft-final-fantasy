@@ -183,6 +183,17 @@ This namespace describes game data extracted from the original US NES release of
         <xs:attribute name="gold" type="xs:unsignedShort" use="required" />
         <xs:attribute name="hp" type="xs:unsignedShort" use="required" />
         <xs:attribute name="morale" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="flee-min-leader-level">
+            <xs:annotation>
+                <xs:documentation>Minimum in-game party leader level at which the enemy can flee at starting morale. Absent if no level from 1 through 50 qualifies.</xs:documentation>
+            </xs:annotation>
+            <xs:simpleType>
+                <xs:restriction base="xs:unsignedByte">
+                    <xs:minInclusive value="1" />
+                    <xs:maxInclusive value="50" />
+                </xs:restriction>
+            </xs:simpleType>
+        </xs:attribute>
         <xs:attribute name="evade" type="xs:unsignedByte" use="required" />
         <xs:attribute name="absorb" type="xs:unsignedByte" use="required" />
         <xs:attribute name="hits" type="xs:unsignedByte" use="required" />
