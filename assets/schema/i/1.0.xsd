@@ -5,15 +5,19 @@
             <ssv:info version="1.0">
                 <ssv:name>Final Fantasy I Game Data</ssv:name>
                 <ssv:version>1.0</ssv:version>
-                <ssv:revision>R20261108</ssv:revision>
+                <ssv:revision>R20261121</ssv:revision>
                 <ssv:prefix>sf1</ssv:prefix>
                 <ssv:namespace>http://schema.slothsoft.net/final-fantasy/i</ssv:namespace>
                 <ssv:author email="daniel.lio.schulz@gmail.com">Daniel Schulz</ssv:author>
                 <ssv:description><![CDATA[
-This namespace describes game data extracted from the original US NES release of Final Fantasy I: classes, weapons, armor, spells, class permissions, and equipment save-editor state.
+This namespace describes game data extracted from the original US NES release of Final Fantasy I: classes, weapons, armor, spells, enemy abilities, class permissions, and equipment save-editor state.
                 ]]></ssv:description>
                 <ssv:changelog><![CDATA[
 *** Version 1.0 ***
+    R20261121
+        - optional enemy abilities catalog
+        - optional source attribute on effect descriptions
+        - omitted the presentation view attribute from the document root
     R20261108
         - optional shop-count, chest-count and npc-count attributes on equipment
     R20261107
@@ -102,17 +106,23 @@ This namespace describes game data extracted from the original US NES release of
         <xs:attribute name="chest-count" type="xs:nonNegativeInteger" />
         <xs:attribute name="npc-count" type="xs:nonNegativeInteger" />
     </xs:attributeGroup>
+    <xs:complexType name="effectDescription">
+        <xs:sequence>
+            <xs:element name="line" type="xs:string" maxOccurs="unbounded" />
+        </xs:sequence>
+        <xs:attribute name="source" type="xs:anyURI" />
+    </xs:complexType>
+    <xs:attributeGroup name="battleEffect">
+        <xs:attribute name="hit" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="effectivity" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="element-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="target" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="effect" type="xs:unsignedByte" use="required" />
+    </xs:attributeGroup>
     <xs:complexType name="spell">
         <xs:sequence>
             <xs:element name="class-ref" type="sf1:classReference" minOccurs="0" maxOccurs="12" />
-            <xs:element name="effect-description" minOccurs="0">
-                <xs:complexType>
-                    <xs:sequence>
-                        <xs:element name="line" type="xs:string" minOccurs="1" maxOccurs="unbounded" />
-                    </xs:sequence>
-                    <xs:attribute name="source" type="xs:anyURI" />
-                </xs:complexType>
-            </xs:element>
+            <xs:element name="effect-description" type="sf1:effectDescription" minOccurs="0" />
         </xs:sequence>
         <xs:attributeGroup ref="sf1:identity" />
         <xs:attribute name="id" type="sf1:spellReference" use="required" />
@@ -132,11 +142,21 @@ This namespace describes game data extracted from the original US NES release of
                 </xs:restriction>
             </xs:simpleType>
         </xs:attribute>
-        <xs:attribute name="hit" type="xs:unsignedByte" use="required" />
-        <xs:attribute name="effectivity" type="xs:unsignedByte" use="required" />
-        <xs:attribute name="element-mask" type="xs:unsignedByte" use="required" />
-        <xs:attribute name="target" type="xs:unsignedByte" use="required" />
-        <xs:attribute name="effect" type="xs:unsignedByte" use="required" />
+        <xs:attributeGroup ref="sf1:battleEffect" />
+    </xs:complexType>
+    <xs:complexType name="ability">
+        <xs:sequence>
+            <xs:element name="effect-description" type="sf1:effectDescription" />
+        </xs:sequence>
+        <xs:attribute name="id" use="required">
+            <xs:simpleType>
+                <xs:restriction base="xs:unsignedByte">
+                    <xs:maxInclusive value="25" />
+                </xs:restriction>
+            </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attributeGroup ref="sf1:battleEffect" />
     </xs:complexType>
     <xs:simpleType name="slotIndex">
         <xs:restriction base="xs:unsignedByte">
@@ -239,6 +259,13 @@ This namespace describes game data extracted from the original US NES release of
                             </xs:sequence>
                         </xs:complexType>
                     </xs:element>
+                    <xs:element name="abilities" minOccurs="0">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="ability" type="sf1:ability" minOccurs="26" maxOccurs="26" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
                     <xs:element name="spell-rules" minOccurs="0">
                         <xs:complexType>
                             <xs:sequence>
@@ -266,11 +293,14 @@ This namespace describes game data extracted from the original US NES release of
             <xs:attribute name="version" type="xs:string" fixed="1.0" />
             <xs:attribute name="region" type="xs:string" fixed="US" />
             <xs:attribute name="rom-sha256" type="xs:string" />
-            <xs:attribute name="view" type="xs:string" />
             <xs:attribute name="user" type="xs:string" />
         </xs:complexType>
         <xs:key name="classId">
             <xs:selector xpath="sf1:classes/sf1:class" />
+            <xs:field xpath="@id" />
+        </xs:key>
+        <xs:key name="abilityId">
+            <xs:selector xpath="sf1:abilities/sf1:ability" />
             <xs:field xpath="@id" />
         </xs:key>
         <xs:keyref name="weaponClass" refer="sf1:classId">

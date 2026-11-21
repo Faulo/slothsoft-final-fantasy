@@ -100,7 +100,8 @@ Composer registers the Farah module `slothsoft@final-fantasy`.
 
 | Asset                                                     | Purpose                                                              |
 |-----------------------------------------------------------|----------------------------------------------------------------------|
-| `farah://slothsoft@final-fantasy/i/api/data?view=weapons` | Domain XML; views are `home`, `editor`, `weapons`, `armor`, `spells` |
+| `farah://slothsoft@final-fantasy/i/api/data`             | Full reference catalog in domain XML                               |
+| `farah://slothsoft@final-fantasy/i/api/editor`           | Reference catalog, save-editor state and save actions                |
 | `farah://slothsoft@final-fantasy/i/css/default`           | Reusable FF panel, typography, control and sprite utilities          |
 | `farah://slothsoft@final-fantasy/i/examples/panels`       | Standalone XHTML examples at 1x and 2x scale                         |
 | `farah://slothsoft@final-fantasy/schema/i/1.0`            | Versioned domain XSD                                                 |
@@ -116,6 +117,17 @@ The domain namespace is `http://schema.slothsoft.net/final-fantasy/i`, with pref
 form destinations and browser behavior. The former `/i/html/*` page fragments,
 `/i/xsl/page` and `/i/js/item-icons` have moved into the consuming site as part of
 the pre-release package/site separation.
+
+Reference pages share `i/api/data`. In a Farah manifest, give each
+`use-document` a name such as `abilities`.
+
+```xml
+<use-document ref="//slothsoft@final-fantasy/i/api/data" name="abilities" />
+```
+
+Farah sets the name on the enclosing `sfm:document-info` element. A site XSL
+template can select `sfm:document-info[@name='abilities']/sf1:final-fantasy`,
+using the Farah module and Final Fantasy namespaces respectively.
 
 ## Utility CSS and host integration
 
@@ -150,7 +162,7 @@ Examples depend only on package assets; names are illustrative. Actual game
 names must come from the XML API. Legacy table, class-list, tooltip and item-icon
 helpers remain available but are not needed by new compositions.
 
-For editing, hosts consume `i/api/data?view=editor`. It accepts `ff-action=upload`
+For editing, hosts consume `i/api/editor`. It accepts `ff-action=upload`
 with the `ff-save` file, or `ff-action=save`/`ff-action=download` with
 `equipment[character][weapons|armor][slot][id|equipped]` fields. Carry the returned
 `user` ID in the form URL. One multipart form may contain all controls: the
@@ -219,6 +231,10 @@ ROM-derived hit-roll constants, the HP threshold and menu healing ranges.
 The optional `source` attribute on `sf1:effect-description` cites the original US
 disassembly. TMPR, SABR and XFER include URLs pinned to the comments explaining
 their behavior.
+`sf1:abilities` contains all 26 enemy battle abilities in ROM order, with
+zero-based IDs, raw accuracy, effectivity, element, target and effect values,
+and the same `sf1:effect-description` structure as spells. The two abilities
+named POISON have distinct IDs and effects.
 `SpellEffects` interprets parsed values without reading ROM offsets or producing
 HTML. See [spell mechanics and extraction sources](doc/spell-effects.md).
 The reference pages

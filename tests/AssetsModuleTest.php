@@ -63,13 +63,12 @@ final class AssetsModuleTest extends AbstractModuleTest {
     
     /** @runInSeparateProcess */
     public function testSpellDataResolvesWithSourcesForIneffectiveSpells(): void {
-        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data?view=spells');
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
         self::assertSame('/i/api/data', (string) Module::resolveToAsset($url)->getUrlPath());
         $document = Module::resolveToDOMWriter($url)->toDocument();
         self::assertTrue($document->schemaValidate(dirname(__DIR__) . '/assets/schema/i/1.0.xsd'));
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
-        self::assertSame('spells', $xpath->evaluate('string(/sf1:final-fantasy/@view)'));
         self::assertSame(3.0, $xpath->evaluate('count(//sf1:effect-description[@source])'));
         $disassembly = 'https://github.com/Entroper/FF1Disassembly/blob/ea16eae0dc214eca85ad629cd8b778e3371797f7/Final%20Fantasy%20Disassembly/bank_0C.asm';
         foreach (['TMPR' => '#L8066-L8068', 'SABR' => '#L8066-L8068', 'XFER' => '#L8754-L8764'] as $spell => $lines) {
@@ -80,14 +79,34 @@ final class AssetsModuleTest extends AbstractModuleTest {
     }
     
     /** @runInSeparateProcess */
-    public function testDataWithoutConfiguredRomResolvesToValidUnavailableDocument(): void {
-        Configuration::setRomPath('i', null);
-        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data?view=weapons');
+    public function testCatalogResolvesRomAbilitiesAndTheirEffects(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
+        self::assertSame('/i/api/data', (string) Module::resolveToAsset($url)->getUrlPath());
         $document = Module::resolveToDOMWriter($url)->toDocument();
         self::assertTrue($document->schemaValidate(dirname(__DIR__) . '/assets/schema/i/1.0.xsd'));
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
-        self::assertSame('weapons', $xpath->evaluate('string(/sf1:final-fantasy/@view)'));
+        self::assertSame(64.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:spells/sf1:spell)'));
+        self::assertSame(26.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:abilities/sf1:ability[sf1:effect-description/sf1:line])'));
+        self::assertSame(0.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:editor)'));
+        self::assertSame('FROST', $xpath->evaluate('string(//sf1:ability[@id="0"]/@name)'));
+        self::assertSame('TORNADO', $xpath->evaluate('string(//sf1:ability[@id="25"]/@name)'));
+        $cremate = '//sf1:ability[@id="13"][@name="CREMATE"][@hit="32"][@effectivity="24"][@element-mask="16"][@target="1"][@effect="1"]';
+        self::assertSame('Deals 24-48 Fire damage to each party member.', $xpath->evaluate('string(' . $cremate . '/sf1:effect-description/sf1:line)'));
+        self::assertSame('Inflicts Stone on one party member.', $xpath->evaluate('string(//sf1:ability[@name="GLANCE"]/sf1:effect-description/sf1:line)'));
+        self::assertSame(2.0, $xpath->evaluate('count(//sf1:ability[@name="POISON"])'));
+        self::assertSame('Inflicts Stone on each party member.', $xpath->evaluate('string(//sf1:ability[@id="14"][@name="POISON"]/sf1:effect-description/sf1:line)'));
+        self::assertSame('Deals 68-136 Poison, Stone damage to each party member.', $xpath->evaluate('string(//sf1:ability[@id="16"][@name="POISON"]/sf1:effect-description/sf1:line)'));
+    }
+    
+    /** @runInSeparateProcess */
+    public function testDataWithoutConfiguredRomResolvesToValidUnavailableDocument(): void {
+        Configuration::setRomPath('i', null);
+        $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
+        $document = Module::resolveToDOMWriter($url)->toDocument();
+        self::assertTrue($document->schemaValidate(dirname(__DIR__) . '/assets/schema/i/1.0.xsd'));
+        $xpath = new DOMXPath($document);
+        $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
         self::assertSame(1.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:unavailable)'));
         self::assertSame(0.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:weapons)'));
     }

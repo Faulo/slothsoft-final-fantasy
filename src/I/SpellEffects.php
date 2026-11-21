@@ -26,7 +26,7 @@ final class SpellEffects {
         if (! $rules instanceof DOMElement) {
             return;
         }
-        foreach (XmlElements::query($xpath, '/sf1:final-fantasy/sf1:spells/sf1:spell') as $spell) {
+        foreach (XmlElements::query($xpath, '/sf1:final-fantasy/sf1:spells/sf1:spell | /sf1:final-fantasy/sf1:abilities/sf1:ability') as $spell) {
             $description = $document->createElementNS(GameData::XML_NAMESPACE, 'sf1:effect-description');
             $sourceLines = self::EFFECT_SOURCE_LINES[(int) $spell->getAttribute('effect')] ?? null;
             if ($sourceLines !== null) {
@@ -48,9 +48,10 @@ final class SpellEffects {
         $power = (int) $spell->getAttribute('effectivity');
         $element = (int) $spell->getAttribute('element-mask');
         $targetId = (int) $spell->getAttribute('target');
+        $isAbility = $spell->localName === 'ability';
         $target = match (true) {
-            (bool) ($targetId & 1) => 'each enemy',
-            (bool) ($targetId & 2) => 'one enemy',
+            (bool) ($targetId & 1) => $isAbility ? 'each party member' : 'each enemy',
+            (bool) ($targetId & 2) => $isAbility ? 'one party member' : 'one enemy',
             (bool) ($targetId & 4) => 'the caster',
             (bool) ($targetId & 8) => 'each ally',
             default => 'one ally'

@@ -68,6 +68,15 @@
                     </sf1:spell>
                 </xsl:for-each>
             </sf1:spells>
+            <sf1:abilities>
+                <xsl:for-each select="$file/sse:instruction[@name='abilities']/sse:group">
+                    <xsl:variable name="index" select="position()" />
+                    <sf1:ability id="{$index - 1}" name="{$file/sse:instruction[@name='ability-names']/sse:group[$index]/sse:string/@value}"
+                                 hit="{sse:integer[@name='hit']/@value}" effectivity="{sse:integer[@name='effectivity']/@value}"
+                                 element-mask="{sse:integer[@name='element-mask']/@value}" target="{sse:integer[@name='target']/@value}"
+                                 effect="{sse:integer[@name='effect']/@value}" />
+                </xsl:for-each>
+            </sf1:abilities>
             <sf1:spell-rules
                 base-hit="{$file/sse:integer[@name='magic-base-hit-low']/@value + 256 * $file/sse:integer[@name='magic-base-hit-high']/@value}"
                 roll-max="{$file/sse:integer[@name='magic-roll-max']/@value}"

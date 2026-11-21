@@ -24,11 +24,9 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
-        $view = (string) $args->get('view', 'home');
         $document = new DOMDocument('1.0', 'UTF-8');
         $root = $document->createElementNS(self::NS, 'sf1:final-fantasy');
         $document->appendChild($root);
-        $root->setAttribute('view', $view);
         $path = Configuration::getRomPath('i');
         if ($path === null || ! is_file($path) || ! is_readable($path)) {
             $this->appendText($root, 'unavailable', 'Game data is currently unavailable.');
@@ -38,8 +36,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
                 $document = $rom->toDocument();
                 $root = $document->documentElement;
                 assert($root instanceof DOMElement);
-                $root->setAttribute('view', $view);
-                if ($view === 'editor') {
+                if ((string) $context->getUrlPath() === '/i/api/editor') {
                     $user = $_GET['user'] ?? $args->get('user', '');
                     if (! is_string($user)) {
                         throw new InvalidArgumentException('Invalid save user ID.');

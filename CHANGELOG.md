@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Spell effect descriptions for TMPR, SABR and XFER include optional source URLs
   pointing to the relevant US NES disassembly comments.
+- The XML API exposes all 26 original US NES enemy abilities, with battle
+  attributes and effect descriptions.
+
+### Changed
+
+- The reference endpoint `i/api/data` returns the full catalog independently of
+  the query string. Consumers select presentation through their own manifest
+  document names. The `view` query parameter and root XML attribute were removed.
+- Save-editor requests, including preview and download, now go to `i/api/editor`.
 
 ## [1.1.1] - 2026-11-08
 

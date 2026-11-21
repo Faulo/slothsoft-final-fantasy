@@ -6,6 +6,12 @@ effect routine ID. `SpellEffects` interprets these fields, rather than maintaini
 a list of damage values indexed by spell name. Status and element labels name
 the corresponding bits. Spell names remain ROM data.
 
+The 26 enemy ability records use the same layout at PRG offset `0x303F0`,
+following the player spell table and two battle potion records. Their name
+pointers start at `0x2B600`. Enemy AI uses zero-based ability IDs and adds
+`0x42` to select the ability in the shared magic table. The ability targets
+`0x01` and `0x02` select the whole party and a single party member respectively.
+
 The manifest also reads immediate operands from the original code:
 
 | PRG position                       | Value used                                 |

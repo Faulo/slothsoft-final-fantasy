@@ -67,6 +67,14 @@
                 <integer name="target" position="3" size="1" />
                 <integer name="effect" position="4" size="1" />
             </repeat-group>
+            <!-- The enemy ability records follow the 64 player spells and two battle potions. -->
+            <repeat-group name="abilities" position="0x301E0 + 0x42 * 8" group-count="26" group-size="8">
+                <integer name="hit" position="0" size="1" />
+                <integer name="effectivity" position="1" size="1" />
+                <integer name="element-mask" position="2" size="1" />
+                <integer name="target" position="3" size="1" />
+                <integer name="effect" position="4" size="1" />
+            </repeat-group>
             <!-- Immediate operands in the US spell routines, not replacement balance values. -->
             <integer name="magic-base-hit-low" position="0x33874" size="1" />
             <integer name="magic-base-hit-high" position="0x33879" size="1" />
@@ -106,6 +114,10 @@
                 <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
             </repeat-group>
             <repeat-group name="spell-names" position="0x2B700 + 176 * 2" group-count="64" group-size="2">
+                <integer name="pointer" size="2" byte-order="little" />
+                <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
+            </repeat-group>
+            <repeat-group name="ability-names" position="0x2B600" group-count="26" group-size="2">
                 <integer name="pointer" size="2" byte-order="little" />
                 <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
             </repeat-group>
