@@ -21,6 +21,38 @@ final class ConfigurationTest extends TestCase {
         self::assertNull(Configuration::getRomPath('i'));
     }
     
+    /**
+     * @dataProvider environmentRomPaths
+     * @runInSeparateProcess
+     */
+    public function testBootstrapConfiguresRomFromEnvironment(string $expectedPath): void {
+        Configuration::setRomPath('i', null);
+        self::assertTrue(putenv('FF1_ROM_PATH=' . $expectedPath));
+        
+        require dirname(__DIR__) . '/src/bootstrap.php';
+        
+        self::assertSame($expectedPath, Configuration::getRomPath('i'));
+    }
+    
+    /** @return list<array{string}> */
+    public function environmentRomPaths(): array {
+        return [
+            ['/private/Final Fantasy (USA).nes'],
+            ['0']
+        ];
+    }
+    
+    /** @runInSeparateProcess */
+    public function testBootstrapKeepsConfiguredPathWhenEnvironmentVariableIsUnset(): void {
+        $expectedPath = '/private/Final Fantasy (USA).nes';
+        Configuration::setRomPath('i', $expectedPath);
+        self::assertTrue(putenv('FF1_ROM_PATH'));
+        
+        require dirname(__DIR__) . '/src/bootstrap.php';
+        
+        self::assertSame($expectedPath, Configuration::getRomPath('i'));
+    }
+    
     public function testRejectsEmptyPath(): void {
         $this->expectException(InvalidArgumentException::class);
         Configuration::setRomPath('i', '');

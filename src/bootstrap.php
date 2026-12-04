@@ -5,7 +5,8 @@ namespace Slothsoft\FinalFantasy;
 
 use Slothsoft\Farah\Module\Module;
 
-if ($path = getenv('FF1_ROM_PATH')) {
+$path = getenv('FF1_ROM_PATH');
+if ($path !== false && $path !== '') {
     Configuration::setRomPath('i', $path);
 }
 

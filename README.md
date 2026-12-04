@@ -7,7 +7,7 @@ the original US NES release of Final Fantasy I. Requires PHP 8.2 or later and
 ## Installation and private ROM configuration
 
 Add the Git repository to your application's Composer repositories and require
-the stable `slothsoft/final-fantasy` 2.0 release:
+the stable `slothsoft/final-fantasy` 2.1 release:
 
 ```json
 {
@@ -15,12 +15,14 @@ the stable `slothsoft/final-fantasy` 2.0 release:
         {"type": "vcs", "url": "https://github.com/Faulo/slothsoft-final-fantasy"}
     ],
     "require": {
-        "slothsoft/final-fantasy": "^2.0.0"
+        "slothsoft/final-fantasy": "^2.1.0"
     }
 }
 ```
 
-Configure the ROM in your application's bootstrap, after Composer autoloading:
+Set the `FF1_ROM_PATH` environment variable in the PHP runtime before Composer
+autoloading to configure the Final Fantasy I ROM. You can also configure or
+override the path in your application's bootstrap after Composer autoloading:
 
 ```php
 use Slothsoft\FinalFantasy\Configuration;
@@ -40,8 +42,8 @@ The path belongs to the PHP runtime (a container path in DDEV). There is no
 default ROM path in the package. Passing `null` clears the configuration. Store
 the application's ROM outside public document roots and published assets.
 The source repository includes a ROM fixture under `test-files/` for testing;
-that directory is excluded from distribution archives. No ROM is bundled in
-the published package or selected automatically by production code.
+that directory is excluded from distribution archives. The published package
+ships without a ROM.
 The XML API reports unavailable game data without exposing the configured
 filesystem path when the ROM cannot be read.
 

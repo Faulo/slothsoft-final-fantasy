@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
+### Added
+
+- Configure the Final Fantasy I ROM path through the `FF1_ROM_PATH` environment
+  variable when Composer loads the package.
+
 ## [2.0.0] - 2026-11-21
 
 ### Added
@@ -94,7 +101,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PHPStan level 8 validation, cross-platform PHP integration tests and browser
   checks for the utility contract, with optional private-ROM integration tests.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.0.0...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.1.0...HEAD
+[2.1.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.0.0...2.1.0
 [2.0.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/1.1.1...2.0.0
 [1.1.1]: https://github.com/Faulo/slothsoft-final-fantasy/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/1.0.0...1.1.0
