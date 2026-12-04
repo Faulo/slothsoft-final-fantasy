@@ -10,17 +10,19 @@ use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Core\ServerEnvironment;
-use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
+use Slothsoft\FinalFantasy\Configuration;
 
 /** ROM-backed reference data and persistent private equipment editing. */
 final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     private const NS = GameData::XML_NAMESPACE;
+    
+    private const FILE_NAME = 'final-fantasy.xml';
     
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
@@ -32,17 +34,29 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
             $this->appendText($root, 'unavailable', 'Game data is currently unavailable.');
         } else {
             try {
-                $rom = GameData::fromFile($path);
-                $document = $rom->toDocument();
+                $file = (new RomOutputCache($path))->get(self::FILE_NAME, static function (string $romPath): string {
+                    $xml = GameData::fromFile($romPath)->toDocument()->saveXML();
+                    if ($xml === false) {
+                        throw new RuntimeException('Could not serialize the game catalog.');
+                    }
+                    return $xml;
+                });
+                if ((string) $context->getUrlPath() !== '/i/api/editor') {
+                    return new ExecutableStrategies(new FileWriterResultBuilder($file, self::FILE_NAME));
+                }
+                
+                $catalog = new DOMDocument();
+                if (! @$catalog->load($file->getPathname())) {
+                    throw new RuntimeException('Could not load the game catalog.');
+                }
+                $document = $catalog;
                 $root = $document->documentElement;
                 assert($root instanceof DOMElement);
-                if ((string) $context->getUrlPath() === '/i/api/editor') {
-                    $user = $_GET['user'] ?? $args->get('user', '');
-                    if (! is_string($user)) {
-                        throw new InvalidArgumentException('Invalid save user ID.');
-                    }
-                    $this->processEditor($root, $rom, $user);
+                $user = $_GET['user'] ?? $args->get('user', '');
+                if (! is_string($user)) {
+                    throw new InvalidArgumentException('Invalid save user ID.');
                 }
+                $this->processEditor($root, new Catalog($document), $path, $user);
             } catch (HttpDownloadAssetException $exception) {
                 throw $exception;
             } catch (InvalidArgumentException|RuntimeException $exception) {
@@ -51,16 +65,16 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
                 error_log('Final Fantasy: ' . $exception->getMessage());
             }
         }
-        return new ExecutableStrategies(new FileWriterResultBuilder(FileInfoFactory::createFromDocument($document), 'final-fantasy.xml'));
+        return new ExecutableStrategies(new FileWriterResultBuilder(FileInfoFactory::createFromDocument($document), self::FILE_NAME));
     }
     
     /** @throws DOMException */
-    private function processEditor(DOMElement $root, GameData $rom, string $user): void {
+    private function processEditor(DOMElement $root, EquipmentCatalog $catalog, string $romPath, string $user): void {
         $user = SaveRepository::userId($user);
         $root->setAttribute('user', $user);
         $repository = new SaveRepository(ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/i/users');
         $stored = $repository->load($user);
-        $contents = $stored ?? Save::newGame($rom);
+        $contents = $stored ?? Save::newGame(GameData::fromFile($romPath));
         $save = new Save($contents);
         $preview = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['ff-action'] ?? '') === 'preview';
         try {
@@ -73,7 +87,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
                     $contents = $candidate;
                 }
                 if ($action === 'download' || $action === 'save' || $preview) {
-                    $contents = $save->withEquipment($this->readEquipment($_POST['equipment'] ?? null), $rom);
+                    $contents = $save->withEquipment($this->readEquipment($_POST['equipment'] ?? null), $catalog);
                     if (! $preview) {
                         $repository->store($user, $contents);
                     }

@@ -2,12 +2,12 @@
 
 A Farah module for Final Fantasy game data and save editing. Currently supports
 the original US NES release of Final Fantasy I. Requires PHP 8.2 or later and
-`slothsoft/savegame` 1.6 or later.
+`slothsoft/savegame` 1.7 or later.
 
 ## Installation and private ROM configuration
 
 Add the Git repository to your application's Composer repositories and require
-the stable `slothsoft/final-fantasy` 2.1 release:
+the stable `slothsoft/final-fantasy` 2.2 release:
 
 ```json
 {
@@ -15,7 +15,7 @@ the stable `slothsoft/final-fantasy` 2.1 release:
         {"type": "vcs", "url": "https://github.com/Faulo/slothsoft-final-fantasy"}
     ],
     "require": {
-        "slothsoft/final-fantasy": "^2.1.0"
+        "slothsoft/final-fantasy": "^2.2.0"
     }
 }
 ```
@@ -32,8 +32,8 @@ Configuration::setRomPath('i', '/private/games/Final Fantasy (USA).nes');
 
 The path may also point to a ZIP containing exactly one `.nes` file (case
 insensitive, including nested entries). Other files in the archive are ignored.
-Configuration unpacks the ROM into a managed temporary file and returns that
-path from `getRomPath()`; plain ROM paths remain unchanged. Invalid archives,
+Configuration reuses a private, unpacked copy for unchanged ZIP contents and
+returns its path from `getRomPath()`. Plain ROMs are read in place. Invalid archives,
 multiple ROMs and oversized entries are rejected when configuring the path.
 The existing US-ROM validation still runs when the game data is loaded.
 ZIP support requires PHP's `ext-zip` extension.
@@ -51,6 +51,12 @@ Only the original US PRG is accepted, SHA-256
 `fa456d852372173ea31b192459ba1a2026f779df67793327ba6e132476c1d034`.
 iNES headers and optional trainers are handled separately. Japanese releases,
 randomizers and other modified PRGs are not supported.
+
+The catalog XML, PNGs, and font are generated on demand and reused across
+requests from the configured server cache directory. Copying in different ROM
+bytes or changing generation inputs creates a new cache entry. The cache
+is private and can be cleared to regenerate these files. The editor reuses
+the catalog and reads each user's save from the private data directory.
 
 ## Module and schema
 

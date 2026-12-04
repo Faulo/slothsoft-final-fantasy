@@ -4,14 +4,12 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use DOMDocument;
-use DOMElement;
 use DOMXPath;
 use Exception;
 use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
-use XSLTProcessor;
 
 /** Reads game data through the savegame manifest, then transforms it into FF I domain XML. */
 final class GameData implements EquipmentCatalog {
@@ -20,7 +18,7 @@ final class GameData implements EquipmentCatalog {
     
     private DOMDocument $dataset;
     
-    private DOMDocument $document;
+    private Catalog $catalog;
     
     /** @throws Exception */
     public function __construct(string|SplFileInfo $contents) {
@@ -44,30 +42,6 @@ final class GameData implements EquipmentCatalog {
                 unlink($temporary);
             }
         }
-        // FF's character encoding is domain-specific. The manifest has already read
-        // and bounded each name using its pointer and terminator; only decode glyphs here.
-        $input = clone $this->dataset;
-        $xpath = new DOMXPath($input);
-        $xpath->registerNamespace('sse', 'http://schema.slothsoft.net/savegame/editor');
-        foreach (XmlElements::query($xpath, '//sse:string[@name="text"]') as $node) {
-            $bytes = mb_convert_encoding($node->getAttribute('value'), 'ISO-8859-1', 'UTF-8');
-            $node->setAttribute('value', TextCodec::decode($bytes));
-            $node->appendChild(TextCodec::createLabel($input, $bytes));
-        }
-        $stylesheet = new DOMDocument();
-        if (! $stylesheet->load(dirname(__DIR__, 2) . '/assets/i/xsl/data.xsl')) {
-            throw new RuntimeException('Could not load the game data transformation.');
-        }
-        $processor = new XSLTProcessor();
-        $processor->importStylesheet($stylesheet);
-        $processor->setParameter('', 'rom-sha256', self::US_PRG_SHA256);
-        $result = $processor->transformToDoc($input);
-        if (! $result instanceof DOMDocument) {
-            throw new RuntimeException('Could not transform the game data.');
-        }
-        $this->document = $result;
-        SpellEffects::appendTo($this->document);
-        ItemSources::appendTo($this->document, $this->dataset);
     }
     
     /** @throws Exception */
@@ -83,7 +57,7 @@ final class GameData implements EquipmentCatalog {
     }
     
     public function toDocument(): DOMDocument {
-        return clone $this->document;
+        return $this->getCatalog()->toDocument();
     }
     
     public function getClassSprite(int $class): string {
@@ -177,51 +151,25 @@ final class GameData implements EquipmentCatalog {
     
     /** @return array<int, string> */
     public function getClasses(): array {
-        $classes = [];
-        foreach ($this->records('classes') as $id => $record) {
-            $classes[$id] = (string) $record['name'];
-        }
-        return $classes;
+        return $this->getCatalog()->getClasses();
     }
     
     /** @return array<int, array<string, mixed>> */
     public function getWeapons(): array {
-        return $this->records('weapons');
+        return $this->getCatalog()->getWeapons();
     }
     
     /** @return array<int, array<string, mixed>> */
     public function getArmor(): array {
-        return $this->records('armor');
+        return $this->getCatalog()->getArmor();
     }
     
     /** @return array<int, array<string, mixed>> */
     public function getSpells(): array {
-        return $this->records('spells');
+        return $this->getCatalog()->getSpells();
     }
     
-    /** @return array<int, array<string, mixed>> */
-    private function records(string $group): array {
-        $xpath = new DOMXPath($this->document);
-        $xpath->registerNamespace('sf1', self::XML_NAMESPACE);
-        $records = [];
-        foreach (XmlElements::query($xpath, '/sf1:final-fantasy/sf1:' . $group . '/*') as $node) {
-            $record = [];
-            foreach ($node->attributes as $attribute) {
-                $key = preg_replace_callback('/-([a-z])/', static fn(array $match): string => strtoupper($match[1]), $attribute->name);
-                $record[$key] = in_array($key, ['name', 'school'], true) ? $attribute->value : (int) $attribute->value;
-            }
-            $record['classes'] = [];
-            if ($group === 'spells') {
-                $record['effectDescription'] = [];
-                foreach (XmlElements::query($xpath, 'sf1:effect-description/sf1:line', $node) as $line) {
-                    $record['effectDescription'][] = $line->textContent;
-                }
-            }
-            foreach (XmlElements::query($xpath, 'sf1:class-ref', $node) as $class) {
-                $record['classes'][] = (int) $class->getAttribute('id');
-            }
-            $records[(int) $node->getAttribute('id')] = $record;
-        }
-        return $records;
+    private function getCatalog(): Catalog {
+        return $this->catalog ??= Catalog::fromDataset($this->dataset);
     }
 }
