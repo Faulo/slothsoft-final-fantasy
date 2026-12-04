@@ -3,36 +3,40 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FinalFantasy\I;
 
+use DOMDocument;
 use Exception;
 use InvalidArgumentException;
 use RuntimeException;
-use Slothsoft\Savegame\Editor;
-use Slothsoft\Savegame\EditorConfig;
-use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveBuilder;
-use Slothsoft\Savegame\Node\FileContainer;
+use Slothsoft\Core\DOMHelper;
+use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
 /** Renders the enemy graphics and palette assigned by the original battle formations. */
 final readonly class EnemyGraphics {
-    private function __construct(private FileContainer $data) {
+    /** @param array<string, string> $data */
+    private function __construct(private array $data) {
     }
     
     /** @throws Exception */
     public static function fromFile(string $path): self {
-        $directory = temp_dir('final-fantasy-battle-graphics');
-        if (! @copy($path, $directory . '/game.nes')) {
+        if (! is_file($path) || ! is_readable($path)) {
             throw new RuntimeException('Could not prepare the battle graphics source.');
         }
-        $config = new EditorConfig(
-            new SplFileInfo($directory),
-            new SplFileInfo($directory),
-            new SplFileInfo($directory),
-            new SplFileInfo(dirname(__DIR__, 2) . '/assets/i/savegame/battle-graphics.xml'),
-            ['NES' => new NesArchiveExtractor()],
-            ['NES' => new CopyArchiveBuilder()]
-        );
-        $archive = (new Editor($config))->loadArchive('game.nes', true);
-        return new self($archive->getFileNodeByName('1'));
+        $dataset = ReadOnlyDataset::fromFile(new SplFileInfo(dirname(__DIR__, 2) . '/assets/i/savegame/battle-graphics.xml'),
+            'game.nes', new SplFileInfo($path), 'NES', new NesArchiveExtractor());
+        $document = new DOMDocument();
+        if (! $document->loadXML(implode('', iterator_to_array($dataset->toChunks(), false)))) {
+            throw new RuntimeException('Could not read the battle graphics dataset.');
+        }
+        $data = [];
+        foreach ($document->getElementsByTagNameNS(DOMHelper::NS_SAVEGAME_EDITOR, 'binary') as $field) {
+            $bytes = hex2bin(str_replace(' ', '', trim($field->getAttribute('value'))));
+            if ($bytes === false) {
+                throw new RuntimeException('Invalid battle graphics data.');
+            }
+            $data[$field->getAttribute('name')] = $bytes;
+        }
+        return new self($data);
     }
     
     public function getSprite(int $enemy): string {
@@ -41,16 +45,16 @@ final readonly class EnemyGraphics {
         }
         [$formation, $slot] = $this->findFormation($enemy);
         $type = ord($formation[0]) >> 4;
-        $page = substr($this->data->getValueByName('battle-tiles')->getRawValue(), (ord($formation[0]) & 15) * 0x800, 0x800);
-        $palettes = $this->data->getValueByName('palettes')->getRawValue();
+        $page = substr($this->readField('battle-tiles'), (ord($formation[0]) & 15) * 0x800, 0x800);
+        $palettes = $this->readField('palettes');
         if ($type >= 3) {
             $bossPalettes = substr($palettes, ord($formation[10]) * 4, 4) . substr($palettes, ord($formation[11]) * 4, 4);
             // The attribute block starts at nametable (0, 4). Fiends start at (4, 8), and Chaos starts at (2, 6).
             if ($type === 3) {
-                $layout = substr($this->data->getValueByName('fiend-layouts')->getRawValue(), ord($formation[1]) * 0x50, 0x50);
+                $layout = substr($this->readField('fiend-layouts'), ord($formation[1]) * 0x50, 0x50);
                 return self::bossSprite($page, $layout, $bossPalettes, 8, 8, 4);
             }
-            $layout = $this->data->getValueByName('chaos-layout')->getRawValue();
+            $layout = $this->readField('chaos-layout');
             return self::bossSprite($page, $layout, $bossPalettes, 14, 12, 2);
         }
         
@@ -66,7 +70,7 @@ final readonly class EnemyGraphics {
     
     /** @return array{string, int} */
     private function findFormation(int $enemy): array {
-        $formations = $this->data->getValueByName('formations')->getRawValue();
+        $formations = $this->readField('formations');
         foreach (str_split($formations, 16) as $formation) {
             if ((ord($formation[0]) >> 4) >= 3) {
                 if (ord($formation[2]) === $enemy) {
@@ -83,6 +87,10 @@ final readonly class EnemyGraphics {
             }
         }
         throw new RuntimeException('The ROM has no battle graphics assignment for this enemy.');
+    }
+    
+    private function readField(string $name): string {
+        return $this->data[$name] ?? throw new RuntimeException("Missing battle graphics field '$name'.");
     }
     
     private static function bossSprite(string $page, string $layout, string $palettes, int $columns, int $rows, int $origin): string {

@@ -58,7 +58,7 @@ final class ConfigurationTest extends TestCase {
         Configuration::setRomPath('i', '');
     }
     
-    public function testZipResolvesToStableTemporaryRomWithoutExtractingEntryPaths(): void {
+    public function testZipReusesTheUnpackedRomWithoutExtractingEntryPaths(): void {
         $contents = "NES\x1A" . str_repeat("\0", 32);
         $archive = $this->zip(['../nested/game.NES' => $contents, 'readme.txt' => 'Fixture']);
         Configuration::setRomPath('i', $archive);
@@ -68,6 +68,10 @@ final class ConfigurationTest extends TestCase {
         self::assertSame($contents, file_get_contents($path));
         self::assertSame($path, Configuration::getRomPath('i'));
         self::assertFileDoesNotExist(dirname($archive) . '/../nested/game.NES');
+        $sameZip = dirname($archive) . '/copy-' . basename($archive);
+        self::assertTrue(copy($archive, $sameZip));
+        Configuration::setRomPath('i', $sameZip);
+        self::assertSame($path, Configuration::getRomPath('i'));
         Configuration::setRomPath('i', '/plain/replacement.nes');
         self::assertSame('/plain/replacement.nes', Configuration::getRomPath('i'));
         Configuration::setRomPath('i', null);

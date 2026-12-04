@@ -9,10 +9,7 @@ use DOMXPath;
 use Exception;
 use InvalidArgumentException;
 use RuntimeException;
-use Slothsoft\Savegame\Build\XmlBuilder;
-use Slothsoft\Savegame\Editor;
-use Slothsoft\Savegame\EditorConfig;
-use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveBuilder;
+use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 use XSLTProcessor;
 
@@ -26,26 +23,26 @@ final class GameData implements EquipmentCatalog {
     private DOMDocument $document;
     
     /** @throws Exception */
-    public function __construct(string $contents) {
-        $directory = temp_dir('final-fantasy-i-data');
-        if (file_put_contents($directory . '/game.nes', $contents) !== strlen($contents)) {
-            throw new RuntimeException('Could not prepare the game data source.');
-        }
-        $config = new EditorConfig(
-            new SplFileInfo($directory),
-            new SplFileInfo($directory),
-            new SplFileInfo($directory),
-            new SplFileInfo(dirname(__DIR__, 2) . '/assets/i/savegame/rom.xml'),
-            ['NES' => new NesArchiveExtractor()],
-            ['NES' => new CopyArchiveBuilder()]
-        );
-        $editor = new Editor($config);
-        $savegame = $editor->loadSavegame(true, true);
-        $builder = new XmlBuilder($savegame);
-        $builder->setCacheDirectory($directory . '/xml');
+    public function __construct(string|SplFileInfo $contents) {
+        $temporary = null;
         $this->dataset = new DOMDocument('1.0', 'UTF-8');
-        if (! $this->dataset->loadXML(implode('', iterator_to_array($builder->toChunks())))) {
-            throw new RuntimeException('Could not serialize the parsed game data.');
+        try {
+            if (is_string($contents)) {
+                $temporary = temp_file('final-fantasy-i-data');
+                if (file_put_contents($temporary, $contents) !== strlen($contents)) {
+                    throw new RuntimeException('Could not prepare the game data source.');
+                }
+                $contents = new SplFileInfo($temporary);
+            }
+            $dataset = ReadOnlyDataset::fromFile(new SplFileInfo(dirname(__DIR__, 2) . '/assets/i/savegame/rom.xml'),
+                'game.nes', $contents, 'NES', new NesArchiveExtractor(), uniqid('', true));
+            if (! $this->dataset->loadXML(implode('', iterator_to_array($dataset->toChunks(), false)))) {
+                throw new RuntimeException('Could not serialize the parsed game data.');
+            }
+        } finally {
+            if ($temporary !== null && is_file($temporary)) {
+                unlink($temporary);
+            }
         }
         // FF's character encoding is domain-specific. The manifest has already read
         // and bounded each name using its pointer and terminator; only decode glyphs here.
@@ -78,11 +75,7 @@ final class GameData implements EquipmentCatalog {
         if (! is_file($path) || ! is_readable($path)) {
             throw new RuntimeException('The Final Fantasy US ROM is not configured or readable.');
         }
-        $contents = file_get_contents($path);
-        if ($contents === false) {
-            throw new RuntimeException('Could not read the Final Fantasy US ROM.');
-        }
-        return new self($contents);
+        return new self(new SplFileInfo($path));
     }
     
     public function getDatasetDocument(): DOMDocument {

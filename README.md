@@ -246,7 +246,8 @@ string or repeat-group explicitly opts into `variable-resolution="scoped"`
 to select its own record's pointer. Resolution settings do not inherit.
 The `NesArchiveExtractor` validates the iNES container and US PRG identity, then
 exposes PRG bytes to the savegame parser. It contains no game-data table offsets.
-`GameData` runs `Editor` and `XmlBuilder`, decodes the parsed FF text through
+`GameData` reads the configured ROM through Savegame's read-only dataset cache,
+decodes the parsed FF text through
 `TextCodec`, and applies `assets/i/xsl/data.xsl` to produce domain XML. There is
 no second hand-written ROM record parser. Names, including their spelling and
 case, come from the ROM; equipment glyphs retain their original tile identity.
