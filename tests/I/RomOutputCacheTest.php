@@ -5,6 +5,7 @@ namespace Slothsoft\FinalFantasy\I;
 
 use DOMDocument;
 use GuzzleHttp\Psr7\ServerRequest;
+use GuzzleHttp\Psr7\Utils;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
@@ -165,7 +166,13 @@ final class RomOutputCacheTest extends TestCase {
         if ($etag !== '') {
             $request = $request->withHeader('If-None-Match', $etag);
         }
-        return (new LookupAssetStrategy())->process($request);
+        $response = (new LookupAssetStrategy())->process($request);
+        $body = $response->getBody();
+        try {
+            return $response->withBody(Utils::streamFor((string) $body));
+        } finally {
+            $body->close();
+        }
     }
     
     private function getRomPath(): string {
