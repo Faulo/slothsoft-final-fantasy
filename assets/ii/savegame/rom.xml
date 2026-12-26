@@ -4,6 +4,10 @@
          https://github.com/everything8215/ff2/blob/8d26190877e02151c57fd9124a7831377ab0d57b/rom-map.txt -->
     <archive path="game.nes" type="NES">
         <file file-name="1">
+            <repeat-group name="inventory-names" position="0x28200 + 2" group-count="46" group-size="2">
+                <integer name="pointer" size="2" byte-order="little" />
+                <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
+            </repeat-group>
             <repeat-group name="item-names" position="0x28200 + 0x30 * 2" group-count="144" group-size="2">
                 <integer name="pointer" size="2" byte-order="little" />
                 <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
@@ -22,6 +26,31 @@
             </repeat-group>
             <repeat-group name="prices" position="0x38000" group-count="256" group-size="2">
                 <integer name="price" position="0" size="2" byte-order="little" />
+            </repeat-group>
+            <!-- 0E/8E9B: 28 merchandise shops, followed by ferries and services. -->
+            <repeat-group name="shop-list" position="0x38380" group-count="1" group-size="2">
+                <integer name="shop-ptr" size="2" byte-order="little" />
+                <binary name="shop-stock" position-from="root" position="$shop-ptr + 0x30000" variable-resolution="scoped" size="224" />
+            </repeat-group>
+            <binary name="enemy-drop-sets" position="0x17780" size="128" />
+            <binary name="drop-rewards" position="0x17800" size="480" />
+            <repeat-group name="drop-gil" position="0x179E0" group-count="16" group-size="2">
+                <integer name="gil" size="2" byte-order="little" />
+            </repeat-group>
+            <binary name="drop-thresholds" position="0x16A4F" size="8" />
+            <binary name="spell-target-bits" position="0x2D350" size="5" />
+            <binary name="treasure-items" position="0x0C00" size="256" />
+            <binary name="map-properties" position="0x2000" size="4096" />
+            <binary name="map-layout-ids" position="0x3200" size="256" />
+            <binary name="map-tileset-ids" position="0x3300" size="256" />
+            <binary name="map-metatiles" position="0x0700" size="768" />
+            <binary name="map-layout-bank-4" position="0x10000" size="0x3C00" />
+            <binary name="map-layout-bank-5" position="0x14000" size="0x1D80" />
+            <binary name="map-npcs" position="0x3500" size="2304" />
+            <binary name="map-single-npcs" position="0x3E00" size="192" />
+            <repeat-group name="characters" position="0x0F80" group-count="9" group-size="128">
+                <binary name="character-name" position="2" size="6" />
+                <binary name="starting-items" position="0x19" size="7" />
             </repeat-group>
             <repeat-group name="weapons" position="0x300F6" group-count="64" group-size="9">
                 <integer name="type" position="0" size="1" />
@@ -76,10 +105,13 @@
                     <integer name="id" size="1" />
                 </repeat-group>
             </repeat-group>
+            <!-- Shared by item, tome, weapon, and enemy actions. -->
             <repeat-group name="enemy-attacks" position="0x30336" group-count="135" group-size="5">
                 <integer name="magic-id" position="0" size="1" />
                 <integer name="level" position="1" size="1" />
                 <integer name="accuracy" position="2" size="1" />
+                <integer name="target" position="3" size="1" />
+                <integer name="break-threshold" position="4" size="1" />
             </repeat-group>
             <!-- Menu tiles 6E–FF include the weapon and shield pictograms. -->
             <binary name="menu-font" position="0x24A00" size="0x920" />

@@ -14,14 +14,18 @@
 
 ## Final Fantasy II catalog audit and item coverage
 
-- [ ] Compare both test ROMs against [Gamer Corner Guides](https://guides.gamercorner.net/ffii/).
-  Check equipment, spells, enemy abilities, and enemies. Trace discrepancies to
-  ROM records and game routines so translation differences and derived stats
-  can be distinguished from extraction bugs.
-- [ ] Cover every item category and gameplay field documented by the guide.
-  Include weapon and armor bonuses, resistances, special effects, consumable and
-  key item uses, and acquisition details where they are documented. Expose the
-  results in the catalog schema and downstream pages.
+- [x] Audit the equipment, consumable, learned spell, and enemy stat tables
+  against [Gamer Corner Guides](https://guides.gamercorner.net/ffii/) and the
+  shared game routines. Expose equipment resistances, stat boosts and attack
+  effects, item and tome battle uses, field consumable effects, and buy prices.
+- [x] Surface ROM-backed shop, chest, drop, and starting equipment sources.
+- [ ] Follow the event and NPC scripts for quest-item uses and scripted
+  acquisition. Add location names and encounter links to acquisition sources as
+  map and encounter data becomes available.
+- [x] Compare the guide's enemy ability power, accuracy, level, and target
+  with the ROM action records.
+- [ ] Derive ability damage and effect ranges and document conditions that
+  change a monster's actions between battle phases.
 
 ## Final Fantasy II maps
 

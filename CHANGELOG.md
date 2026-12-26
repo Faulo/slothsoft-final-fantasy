@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   private-use characters and retain their shading in the selected ROM's font.
 - Read Final Fantasy II text compression tables and learned spell labels
   from the ROM. Equipment labels include their menu pictograms.
+- Expand the Final Fantasy II catalog with equipment effects, item and tome
+  battle use, field consumable effects, purchase prices, and acquisition sources.
 
 ### Fixed
 

@@ -12,7 +12,40 @@
             </ssv:info>
         </xs:appinfo>
     </xs:annotation>
+    <xs:group name="itemSources">
+        <xs:sequence>
+            <xs:element name="source" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:attribute name="kind" type="xs:string" use="required" />
+                    <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                    <xs:attribute name="name" type="xs:string" />
+                    <xs:attribute name="price" type="xs:unsignedShort" />
+                    <xs:attribute name="slot" type="xs:unsignedByte" />
+                    <xs:attribute name="rolls" type="xs:unsignedByte" />
+                    <xs:attribute name="map-id" type="xs:unsignedByte" />
+                    <xs:attribute name="x" type="xs:unsignedByte" />
+                    <xs:attribute name="y" type="xs:unsignedByte" />
+                    <xs:attribute name="battle-id" type="xs:unsignedByte" />
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:group>
+    <xs:attributeGroup name="battleUse">
+        <xs:attribute name="cast-magic-id" type="xs:unsignedByte" />
+        <xs:attribute name="cast-name" type="xs:string" />
+        <xs:attribute name="cast-level" type="xs:unsignedByte" />
+        <xs:attribute name="cast-accuracy" type="xs:unsignedByte" />
+        <xs:attribute name="cast-base-accuracy" type="xs:unsignedByte" />
+        <xs:attribute name="cast-power" type="xs:unsignedByte" />
+        <xs:attribute name="cast-effect" type="xs:unsignedByte" />
+        <xs:attribute name="cast-element-mask" type="xs:unsignedByte" />
+        <xs:attribute name="cast-bonus-family-mask" type="xs:unsignedByte" />
+        <xs:attribute name="cast-inflicts" type="xs:NMTOKENS" />
+        <xs:attribute name="cast-target" type="xs:string" />
+        <xs:attribute name="break-threshold" type="xs:unsignedByte" />
+    </xs:attributeGroup>
     <xs:complexType name="weapon">
+        <xs:group ref="sf2:itemSources" />
         <xs:attribute name="name" type="xs:string" use="required" />
         <xs:attribute name="kind" type="xs:string" use="required" />
         <xs:attribute name="id" type="xs:unsignedByte" use="required" />
@@ -26,16 +59,26 @@
         <xs:attribute name="bonus-mask" type="xs:unsignedByte" use="required" />
         <xs:attribute name="special-mask" type="xs:unsignedByte" use="required" />
         <xs:attribute name="cast-id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="on-hit" type="xs:string" />
+        <xs:attribute name="inflicts" type="xs:NMTOKENS" />
+        <xs:attribute name="buy-price" type="xs:unsignedShort" />
+        <xs:attributeGroup ref="sf2:battleUse" />
     </xs:complexType>
     <xs:complexType name="shield">
+        <xs:group ref="sf2:itemSources" />
         <xs:attribute name="name" type="xs:string" use="required" />
         <xs:attribute name="id" type="xs:unsignedByte" use="required" />
         <xs:attribute name="price" type="xs:unsignedShort" use="required" />
         <xs:attribute name="evasion-factor" type="xs:unsignedByte" use="required" />
         <xs:attribute name="spell-penalty" type="xs:unsignedByte" use="required" />
         <xs:attribute name="resist-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="attack" type="xs:unsignedByte" />
+        <xs:attribute name="accuracy" type="xs:unsignedByte" />
+        <xs:attribute name="buy-price" type="xs:unsignedShort" />
+        <xs:attributeGroup ref="sf2:battleUse" />
     </xs:complexType>
     <xs:complexType name="piece">
+        <xs:group ref="sf2:itemSources" />
         <xs:attribute name="name" type="xs:string" use="required" />
         <xs:attribute name="kind" type="xs:string" use="required" />
         <xs:attribute name="id" type="xs:unsignedByte" use="required" />
@@ -47,8 +90,12 @@
         <xs:attribute name="stat-boost" type="xs:unsignedByte" use="required" />
         <xs:attribute name="magic-defense" type="xs:unsignedByte" use="required" />
         <xs:attribute name="magic-evasion-bonus" type="xs:short" />
+        <xs:attribute name="bonus-stat" type="xs:string" />
+        <xs:attribute name="bonus-amount" type="xs:unsignedByte" />
+        <xs:attribute name="buy-price" type="xs:unsignedShort" />
     </xs:complexType>
     <xs:complexType name="spell">
+        <xs:group ref="sf2:itemSources" />
         <xs:attribute name="name" type="xs:string" use="required" />
         <xs:attribute name="school" type="xs:string" use="required" />
         <xs:attribute name="id" type="xs:unsignedByte" use="required" />
@@ -58,6 +105,25 @@
         <xs:attribute name="power" type="xs:unsignedByte" use="required" />
         <xs:attribute name="parameter-1" type="xs:unsignedByte" use="required" />
         <xs:attribute name="parameter-2" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="tome-id" type="xs:unsignedByte" />
+        <xs:attribute name="tome-name" type="xs:string" />
+        <xs:attribute name="buy-price" type="xs:unsignedShort" />
+        <xs:attribute name="default-target" type="xs:string" />
+        <xs:attribute name="element-mask" type="xs:unsignedByte" />
+        <xs:attribute name="inflicts" type="xs:NMTOKENS" />
+        <xs:attributeGroup ref="sf2:battleUse" />
+    </xs:complexType>
+    <xs:complexType name="item">
+        <xs:group ref="sf2:itemSources" />
+        <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attribute name="kind" type="xs:string" use="required" />
+        <xs:attribute name="price" type="xs:unsignedShort" />
+        <xs:attribute name="buy-price" type="xs:unsignedShort" />
+        <xs:attribute name="field-use" type="xs:string" />
+        <xs:attribute name="field-min" type="xs:unsignedShort" />
+        <xs:attribute name="field-max" type="xs:unsignedShort" />
+        <xs:attributeGroup ref="sf2:battleUse" />
     </xs:complexType>
     <xs:complexType name="ability">
         <xs:attribute name="name" type="xs:string" use="required" />
@@ -66,6 +132,11 @@
         <xs:attribute name="accuracy" type="xs:unsignedByte" use="required" />
         <xs:attribute name="magic-id" type="xs:unsignedByte" />
         <xs:attribute name="effect" type="xs:unsignedByte" />
+        <xs:attribute name="target" type="xs:string" />
+        <xs:attribute name="power" type="xs:unsignedByte" />
+        <xs:attribute name="element-mask" type="xs:unsignedByte" />
+        <xs:attribute name="bonus-family-mask" type="xs:unsignedByte" />
+        <xs:attribute name="inflicts" type="xs:NMTOKENS" />
     </xs:complexType>
     <xs:complexType name="enemy">
         <xs:sequence>
@@ -91,6 +162,11 @@
         <xs:attribute name="resist-mask" type="xs:unsignedByte" use="required" />
         <xs:attribute name="weakness-mask" type="xs:unsignedByte" use="required" />
         <xs:attribute name="absorb-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="family-mask" type="xs:unsignedByte" />
+        <xs:attribute name="base-fear" type="xs:short" />
+        <xs:attribute name="average-drop-value" type="xs:decimal" />
+        <xs:attribute name="on-hit" type="xs:string" />
+        <xs:attribute name="inflicts" type="xs:NMTOKENS" />
     </xs:complexType>
     <xs:element name="final-fantasy">
         <xs:complexType>
@@ -130,6 +206,13 @@
                         <xs:complexType>
                             <xs:sequence>
                                 <xs:element name="enemy" type="sf2:enemy" maxOccurs="unbounded" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
+                    <xs:element name="items" minOccurs="0">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="item" type="sf2:item" maxOccurs="unbounded" />
                             </xs:sequence>
                         </xs:complexType>
                     </xs:element>

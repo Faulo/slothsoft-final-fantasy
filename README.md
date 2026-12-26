@@ -104,14 +104,40 @@ selected alias. The catalog reports unavailable data when the selected ROM
 cannot be loaded. Compatible ROMs use the same PRG-relative table layout and
 shared menu character assignments as the two test fixtures.
 
-The shared `ii/savegame/rom` specification reads equipment, spell names, tome prices, magic,
-enemy stats, and enemy ability tables. Enemy ability IDs identify the ROM's
-attack records, so two uses of the same spell can have different levels and
-accuracy. Equipment uses weapon types and armor slots. Shields have their own
-evasion factor, and spells are grouped by black or white magic. The
-`price` attribute is the ROM's sell value in gil. Armor's `magic-defense`
-attribute holds the raw ROM byte, and `magic-evasion-bonus` gives the change
-in percentage points relative to an empty armor slot.
+The shared `ii/savegame/rom` specification reads equipment, consumables, key
+items, spells, enemy stats, and battle actions. Enemy ability IDs identify
+individual action records, so different uses of the same spell can have their
+own level, accuracy, and target. Learned spells and their tomes share a
+catalog entry with separate ROM names and IDs.
+
+- `price` is the item's sell value. `buy-price` is the lowest available shop
+  price in gil. Each shop source includes its own price. For example, a Fire
+  tome costs 400 gil and sells for 100.
+- Weapons expose their evasion factor, element and monster-family masks, and
+  on-hit effects. Shields use their element mask for resistance. Armor's
+  `magic-defense` is the raw ROM value, and `magic-evasion-bonus` is the
+  difference in percentage points from the empty armor slot. The armor
+  routine applies a 10-point bonus to the named stat when a piece grants one.
+- Battle use records expose the cast name, level, target, power, and element.
+  `cast-accuracy` is the action byte and `cast-base-accuracy` is the value
+  the player-cast routine reloads from the spell table. The break comparison
+  is inclusive against a roll from 0 to 99. A `break-threshold` of 20 includes
+  rolls 0 through 20.
+- Item sources include shop offers, chest contents, monster drops, and
+  starting equipment. Map coordinates are zero-based, and alternate states
+  of a map can share a shop or chest ID. A drop's `rolls` counts matching
+  integer rolls out of 100. Enemy `average-drop-value` weights gil and the
+  sell value of items by those roll counts. Initial player-chosen character names
+  appear as party slots in starting equipment sources.
+
+The equipment, consumable, spell, ability, and enemy tables were checked
+against Gamer Corner Guides. Both fixtures give Gold Hairpin a 2-point
+evasion penalty and zero spell penalty, Wood Golem 14×100% magic evasion,
+the final Emperor a stored rank of 1, and the enemy's Sleep 4 action 70%
+accuracy. The catalog reports the values loaded by the ROM routines.
+[Guide tables](https://guides.gamercorner.net/ffii/)
+[Annotated disassembly](https://github.com/everything8215/ff2/blob/8d26190877e02151c57fd9124a7831377ab0d57b/ff2j.asm)
+
 `ii/gfx/menu?version=ChaosRush&id=0x6E` returns the 8×8 hand tile as an indexed
 PNG with the menu palette. The endpoint accepts raw ROM tile IDs from `0x6E`
 through `0xFF` in decimal or hexadecimal. ID `0x6F` is the shield and
