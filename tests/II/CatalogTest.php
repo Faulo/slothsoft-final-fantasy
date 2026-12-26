@@ -61,6 +61,12 @@ final class CatalogTest extends TestCase {
             self::assertSame(1.0, $xpath->evaluate('count(//sf2:item[@id="28"][@cast-level="13"][@cast-target="all-enemies"][@cast-accuracy="95"][@cast-base-accuracy="50"][@cast-bonus-family-mask="1"][@break-threshold="20"])'));
             self::assertSame(1.0, $xpath->evaluate('count(//sf2:enemy[@id="0"][@family-mask="4"][@attack="4"][@accuracy="60"][@base-fear="10"])'));
             self::assertSame(1.0, $xpath->evaluate('count(//sf2:ability[@id="90"][@level="4"][@accuracy="70"][@inflicts="sleep"])'));
+            self::assertSame(1.0, $xpath->evaluate('count(//sf2:item[@id="1"]/sf2:use[@kind="minimap"])'));
+            self::assertGreaterThan(0, $xpath->evaluate('count(//sf2:item[@id="1"]/sf2:source[@kind="scripted"][@label="Scott"][@map-id="35"])'));
+            self::assertGreaterThan(0, $xpath->evaluate('count(//sf2:item[@id="10"]/sf2:source[@kind="scripted"][@requires-item="9"])'));
+            self::assertGreaterThan(0, $xpath->evaluate('count(//sf2:item[@id="8"]/sf2:use[@kind="npc"][@label="Dreadnought core"])'));
+            self::assertSame(1.0, $xpath->evaluate('count(//sf2:item[@id="28"][@cast-effect-min="260"][@cast-effect-max="1040"][@cast-effect-unit="hp-damage"])'));
+            self::assertGreaterThan(0, $xpath->evaluate('count(//sf2:ability[@effect-kind="self-destruct"][@effect-condition="below-max-hp"])'));
             self::assertSame(0.0, $xpath->evaluate('count(//@*[local-name() = "icon" or starts-with(local-name(), "icon-")])'));
             self::assertSame('6', $xpath->evaluate('string(//sf2:enemy[@id="0"]/@hp)'));
             self::assertSame('7', $xpath->evaluate('string(//sf2:weapon[@id="59"]/@attack)'));

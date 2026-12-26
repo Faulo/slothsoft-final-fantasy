@@ -40,14 +40,43 @@
             <binary name="drop-thresholds" position="0x16A4F" size="8" />
             <binary name="spell-target-bits" position="0x2D350" size="5" />
             <binary name="treasure-items" position="0x0C00" size="256" />
+            <binary name="world-tile-properties" position="0x0000" size="256" />
+            <binary name="world-quadrants" position="0x0100" size="512" />
+            <binary name="world-attributes" position="0x0300" size="128" />
+            <binary name="world-palette" position="0x0380" size="16" />
+            <binary name="map-fill-attributes" position="0x03C2" size="8" />
+            <binary name="world-layout" position="0x4000" size="0x4000" />
+            <binary name="world-tiles" position="0x8000" size="4096" />
             <binary name="map-properties" position="0x2000" size="4096" />
+            <binary name="map-entry-positions" position="0x3000" size="512" />
             <binary name="map-layout-ids" position="0x3200" size="256" />
             <binary name="map-tileset-ids" position="0x3300" size="256" />
+            <binary name="world-entrances" position="0x3400" size="192" />
+            <binary name="world-exits" position="0x34C0" size="64" />
+            <binary name="map-quadrants" position="0x0400" size="768" />
             <binary name="map-metatiles" position="0x0700" size="768" />
+            <binary name="map-attributes" position="0x0A00" size="192" />
+            <binary name="map-tile-properties" position="0x0B00" size="256" />
+            <binary name="map-palettes" position="0x0E00" size="384" />
+            <binary name="map-background-tiles" position="0xC000" size="0x2000" />
+            <binary name="map-shared-tiles" position="0x24A00" size="0x920" />
+            <binary name="map-encounter-rates" position="0x2C000" size="256" />
+            <binary name="map-encounter-groups" position="0x2C100" size="256" />
+            <binary name="encounter-groups" position="0x2C280" size="116 * 8" />
+            <binary name="encounter-formations" position="0x2C620" size="128 * 8" />
+            <binary name="encounter-enemies" position="0x2CAA0" size="64 * 4" />
+            <binary name="encounter-counts" position="0x2CBA0" size="122 * 4" />
             <binary name="map-layout-bank-4" position="0x10000" size="0x3C00" />
             <binary name="map-layout-bank-5" position="0x14000" size="0x1D80" />
             <binary name="map-npcs" position="0x3500" size="2304" />
             <binary name="map-single-npcs" position="0x3E00" size="192" />
+            <binary name="npc-script-pointers" position="0x39923" size="192" />
+            <binary name="npc-scripts" position="0x39AA3" size="0x865" />
+            <binary name="npc-keyword-actions" position="0x39255" size="0xE6" />
+            <binary name="npc-item-actions" position="0x393D1" size="0x10B" />
+            <binary name="minimap-key-check" position="0x3C193" size="5" />
+            <binary name="snowcraft-key-check" position="0x3C65E" size="5" />
+            <binary name="canoe-key-check" position="0x3C669" size="5" />
             <repeat-group name="characters" position="0x0F80" group-count="9" group-size="128">
                 <binary name="character-name" position="2" size="6" />
                 <binary name="starting-items" position="0x19" size="7" />

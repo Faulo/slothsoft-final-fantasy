@@ -23,9 +23,14 @@
                     <xs:attribute name="slot" type="xs:unsignedByte" />
                     <xs:attribute name="rolls" type="xs:unsignedByte" />
                     <xs:attribute name="map-id" type="xs:unsignedByte" />
+                    <xs:attribute name="map-name" type="xs:string" />
                     <xs:attribute name="x" type="xs:unsignedByte" />
                     <xs:attribute name="y" type="xs:unsignedByte" />
                     <xs:attribute name="battle-id" type="xs:unsignedByte" />
+                    <xs:attribute name="interaction" type="xs:string" />
+                    <xs:attribute name="keyword-id" type="xs:unsignedByte" />
+                    <xs:attribute name="requires-item" type="xs:unsignedByte" />
+                    <xs:attribute name="label" type="xs:string" />
                 </xs:complexType>
             </xs:element>
         </xs:sequence>
@@ -41,6 +46,11 @@
         <xs:attribute name="cast-element-mask" type="xs:unsignedByte" />
         <xs:attribute name="cast-bonus-family-mask" type="xs:unsignedByte" />
         <xs:attribute name="cast-inflicts" type="xs:NMTOKENS" />
+        <xs:attribute name="cast-effect-kind" type="xs:string" />
+        <xs:attribute name="cast-effect-condition" type="xs:string" />
+        <xs:attribute name="cast-effect-min" type="xs:unsignedShort" />
+        <xs:attribute name="cast-effect-max" type="xs:unsignedShort" />
+        <xs:attribute name="cast-effect-unit" type="xs:string" />
         <xs:attribute name="cast-target" type="xs:string" />
         <xs:attribute name="break-threshold" type="xs:unsignedByte" />
     </xs:attributeGroup>
@@ -109,12 +119,28 @@
         <xs:attribute name="tome-name" type="xs:string" />
         <xs:attribute name="buy-price" type="xs:unsignedShort" />
         <xs:attribute name="default-target" type="xs:string" />
+        <xs:attribute name="effect-kind" type="xs:string" />
+        <xs:attribute name="effect-condition" type="xs:string" />
         <xs:attribute name="element-mask" type="xs:unsignedByte" />
         <xs:attribute name="inflicts" type="xs:NMTOKENS" />
         <xs:attributeGroup ref="sf2:battleUse" />
     </xs:complexType>
     <xs:complexType name="item">
-        <xs:group ref="sf2:itemSources" />
+        <xs:sequence>
+            <xs:group ref="sf2:itemSources" />
+            <xs:element name="use" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:attribute name="kind" type="xs:string" use="required" />
+                    <xs:attribute name="interaction" type="xs:string" />
+                    <xs:attribute name="id" type="xs:unsignedByte" />
+                    <xs:attribute name="label" type="xs:string" />
+                    <xs:attribute name="map-id" type="xs:unsignedByte" />
+                    <xs:attribute name="map-name" type="xs:string" />
+                    <xs:attribute name="x" type="xs:unsignedByte" />
+                    <xs:attribute name="y" type="xs:unsignedByte" />
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
         <xs:attribute name="id" type="xs:unsignedByte" use="required" />
         <xs:attribute name="name" type="xs:string" use="required" />
         <xs:attribute name="kind" type="xs:string" use="required" />
@@ -137,6 +163,11 @@
         <xs:attribute name="element-mask" type="xs:unsignedByte" />
         <xs:attribute name="bonus-family-mask" type="xs:unsignedByte" />
         <xs:attribute name="inflicts" type="xs:NMTOKENS" />
+        <xs:attribute name="effect-kind" type="xs:string" />
+        <xs:attribute name="effect-condition" type="xs:string" />
+        <xs:attribute name="effect-min" type="xs:unsignedShort" />
+        <xs:attribute name="effect-max" type="xs:unsignedShort" />
+        <xs:attribute name="effect-unit" type="xs:string" />
     </xs:complexType>
     <xs:complexType name="enemy">
         <xs:sequence>
@@ -168,6 +199,149 @@
         <xs:attribute name="on-hit" type="xs:string" />
         <xs:attribute name="inflicts" type="xs:NMTOKENS" />
     </xs:complexType>
+    <xs:element name="atlas">
+        <xs:complexType>
+            <xs:choice>
+                <xs:element name="unavailable" type="xs:string" />
+                <xs:element name="map" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:choice minOccurs="0" maxOccurs="unbounded">
+                            <xs:element name="connection">
+                                <xs:complexType>
+                                    <xs:attribute name="kind" type="xs:string" use="required" />
+                                    <xs:attribute name="target" type="xs:string" use="required" />
+                                    <xs:attribute name="target-name" type="xs:string" use="required" />
+                                    <xs:attribute name="target-x" type="xs:unsignedByte" use="required" />
+                                    <xs:attribute name="target-y" type="xs:unsignedByte" use="required" />
+                                    <xs:attributeGroup ref="sf2:coordinate" />
+                                </xs:complexType>
+                            </xs:element>
+                            <xs:element name="chest">
+                                <xs:complexType>
+                                    <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                                    <xs:attribute name="item-id" type="xs:unsignedByte" />
+                                    <xs:attribute name="name" type="xs:string" />
+                                    <xs:attribute name="gil" type="xs:unsignedShort" />
+                                    <xs:attribute name="battle-id" type="xs:unsignedByte" />
+                                    <xs:attributeGroup ref="sf2:coordinate" />
+                                </xs:complexType>
+                            </xs:element>
+                            <xs:element name="npc">
+                                <xs:complexType>
+                                    <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                                    <xs:attribute name="kind" type="xs:string" use="required" />
+                                    <xs:attribute name="name" type="xs:string" />
+                                    <xs:attributeGroup ref="sf2:coordinate" />
+                                </xs:complexType>
+                            </xs:element>
+                            <xs:element name="encounter">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="enemy" minOccurs="0" maxOccurs="4">
+                                            <xs:complexType>
+                                                <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                                                <xs:attribute name="name" type="xs:string" use="required" />
+                                                <xs:attribute name="min" type="xs:unsignedByte" use="required" />
+                                                <xs:attribute name="max" type="xs:unsignedByte" use="required" />
+                                            </xs:complexType>
+                                        </xs:element>
+                                    </xs:sequence>
+                                    <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                                    <xs:attribute name="kind" type="xs:string" use="required" />
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:choice>
+                        <xs:attribute name="id" type="xs:string" use="required" />
+                        <xs:attribute name="name" type="xs:string" use="required" />
+                        <xs:attribute name="width" type="xs:unsignedShort" use="required" />
+                        <xs:attribute name="height" type="xs:unsignedShort" use="required" />
+                    </xs:complexType>
+                </xs:element>
+            </xs:choice>
+            <xs:attribute name="version" type="xs:string" use="required" fixed="1.0" />
+            <xs:attribute name="rom-version" type="xs:string" use="required" />
+            <xs:attribute name="selected" type="xs:string" use="required" />
+        </xs:complexType>
+    </xs:element>
+    <xs:attributeGroup name="coordinate">
+        <xs:attribute name="x" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="y" type="xs:unsignedByte" use="required" />
+    </xs:attributeGroup>
+    <xs:complexType name="saveEditor">
+        <xs:sequence>
+            <xs:element name="error" type="xs:string" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="slot" minOccurs="0" maxOccurs="4">
+                <xs:complexType>
+                    <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                    <xs:attribute name="leader" type="xs:string" use="required" />
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="character" minOccurs="0" maxOccurs="4">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="stats">
+                            <xs:complexType>
+                                <xs:attribute name="hp" type="xs:unsignedShort" use="required" />
+                                <xs:attribute name="max-hp" type="xs:unsignedShort" use="required" />
+                                <xs:attribute name="mp" type="xs:unsignedShort" use="required" />
+                                <xs:attribute name="max-mp" type="xs:unsignedShort" use="required" />
+                                <xs:attribute name="strength" type="xs:unsignedByte" use="required" />
+                                <xs:attribute name="agility" type="xs:unsignedByte" use="required" />
+                                <xs:attribute name="stamina" type="xs:unsignedByte" use="required" />
+                                <xs:attribute name="intelligence" type="xs:unsignedByte" use="required" />
+                                <xs:attribute name="spirit" type="xs:unsignedByte" use="required" />
+                                <xs:attribute name="magic" type="xs:unsignedByte" use="required" />
+                            </xs:complexType>
+                        </xs:element>
+                        <xs:element name="equipment" minOccurs="7" maxOccurs="7">
+                            <xs:complexType>
+                                <xs:attribute name="slot" type="xs:string" use="required" />
+                                <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                            </xs:complexType>
+                        </xs:element>
+                        <xs:element name="skill" minOccurs="10" maxOccurs="10">
+                            <xs:complexType>
+                                <xs:attribute name="name" type="xs:string" use="required" />
+                                <xs:attributeGroup ref="sf2:progression" />
+                            </xs:complexType>
+                        </xs:element>
+                        <xs:element name="spell-slot" minOccurs="16" maxOccurs="16">
+                            <xs:complexType>
+                                <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                                <xs:attribute name="index" type="xs:unsignedByte" use="required" />
+                                <xs:attributeGroup ref="sf2:progression" />
+                            </xs:complexType>
+                        </xs:element>
+                    </xs:sequence>
+                    <xs:attribute name="name" type="xs:string" use="required" />
+                    <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                    <xs:attribute name="index" type="xs:unsignedByte" use="required" />
+                    <xs:attribute name="active" type="xs:boolean" use="required" />
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="inventory" minOccurs="0">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="slot" minOccurs="32" maxOccurs="32">
+                            <xs:complexType>
+                                <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                                <xs:attribute name="index" type="xs:unsignedByte" use="required" />
+                            </xs:complexType>
+                        </xs:element>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+        <xs:attribute name="user" type="xs:string" />
+        <xs:attribute name="slot" type="xs:unsignedByte" />
+        <xs:attribute name="size" type="xs:unsignedShort" />
+        <xs:attribute name="gil" type="xs:unsignedInt" />
+        <xs:attribute name="modified" type="xs:dateTime" />
+    </xs:complexType>
+    <xs:attributeGroup name="progression">
+        <xs:attribute name="level" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="experience" type="xs:unsignedByte" use="required" />
+    </xs:attributeGroup>
     <xs:element name="final-fantasy">
         <xs:complexType>
             <xs:choice>
@@ -216,6 +390,7 @@
                             </xs:sequence>
                         </xs:complexType>
                     </xs:element>
+                    <xs:element name="editor" type="sf2:saveEditor" minOccurs="0" />
                 </xs:sequence>
             </xs:choice>
             <xs:attribute name="version" type="xs:string" use="required" fixed="1.0" />

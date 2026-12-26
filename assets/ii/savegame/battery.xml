@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<savegame xmlns="http://schema.slothsoft.net/savegame/editor" version="0.4">
+    <!-- Each stored slot has a 0x5A validity byte and an additive checksum. -->
+    <archive path="party.sav" type="raw">
+        <file file-name="1">
+            <repeat-group name="slots" position="0x300" group-count="4" group-size="0x300">
+                <integer name="gil" position="0x1C" size="3" byte-order="little" />
+                <repeat-group name="inventory" position="0x60" group-count="32" group-size="1">
+                    <integer name="item" size="1" />
+                </repeat-group>
+                <repeat-group name="characters" position="0x100" group-count="4" group-size="0x40">
+                    <integer name="identity" position="0" size="1" />
+                    <binary name="name-tiles" position="2" size="6" />
+                    <integer name="hp" position="0x08" size="2" byte-order="little" />
+                    <integer name="max-hp" position="0x0A" size="2" byte-order="little" />
+                    <integer name="mp" position="0x0C" size="2" byte-order="little" />
+                    <integer name="max-mp" position="0x0E" size="2" byte-order="little" />
+                    <integer name="strength" position="0x10" size="1" />
+                    <integer name="agility" position="0x11" size="1" />
+                    <integer name="stamina" position="0x12" size="1" />
+                    <integer name="intelligence" position="0x13" size="1" />
+                    <integer name="spirit" position="0x14" size="1" />
+                    <integer name="magic" position="0x15" size="1" />
+                    <integer name="head" position="0x19" size="1" />
+                    <integer name="body" position="0x1A" size="1" />
+                    <integer name="hands" position="0x1B" size="1" />
+                    <integer name="right-hand" position="0x1C" size="1" />
+                    <integer name="left-hand" position="0x1D" size="1" />
+                    <integer name="item-1" position="0x1E" size="1" />
+                    <integer name="item-2" position="0x1F" size="1" />
+                    <repeat-group name="spells" position="0x30" group-count="16" group-size="1">
+                        <integer name="spell-code" size="1" />
+                    </repeat-group>
+                </repeat-group>
+                <repeat-group name="progression" position="0x200" group-count="4" group-size="0x40">
+                    <repeat-group name="weapon-skills" position="0" group-count="8" group-size="2">
+                        <integer name="level-index" position="0" size="1" />
+                        <integer name="experience" position="1" size="1" />
+                    </repeat-group>
+                    <repeat-group name="spell-skills" position="0x10" group-count="16" group-size="2">
+                        <integer name="level-index" position="0" size="1" />
+                        <integer name="experience" position="1" size="1" />
+                    </repeat-group>
+                    <repeat-group name="defense-skills" position="0x30" group-count="2" group-size="2">
+                        <integer name="level-index" position="0" size="1" />
+                        <integer name="experience" position="1" size="1" />
+                    </repeat-group>
+                    <integer name="party-flags" position="0x35" size="1" />
+                </repeat-group>
+                <integer name="marker" position="0x2FE" size="1" />
+                <integer name="checksum" position="0x2FF" size="1" />
+            </repeat-group>
+        </file>
+    </archive>
+</savegame>

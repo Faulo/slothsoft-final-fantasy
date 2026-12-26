@@ -46,6 +46,9 @@ final class Catalog {
     
     private TextCodec $text;
     
+    /** @var array<string, string> */
+    private array $binaryFields = [];
+    
     public function __construct(SplFileInfo $rom, private readonly string $version) {
         $extractor = new NesArchiveExtractor();
         $extractor->readPrg($rom);
@@ -121,12 +124,28 @@ final class Catalog {
     }
     
     private function binary(string $name, ?DOMElement $group = null): string {
+        if ($group === null && isset($this->binaryFields[$name])) {
+            return $this->binaryFields[$name];
+        }
         $hex = (string) $this->dataset->evaluate('string(.//sse:binary[@name="' . $name . '"]/@value)', $group);
         $bytes = hex2bin(str_replace(' ', '', trim($hex)));
         if ($bytes === false) {
             throw new RuntimeException('The Final Fantasy II binary dataset is invalid.');
         }
+        if ($group === null) {
+            $this->binaryFields[$name] = $bytes;
+        }
         return $bytes;
+    }
+    
+    public function maps(): Maps {
+        $inventory = array_combine(range(1, 0x2E), $this->names('inventory-names'));
+        $equipment = array_combine(range(0x30, 0xBF), $this->names('item-names'));
+        return new Maps($this->binary(...), $inventory + $equipment, $this->names('enemy-names'), array_column($this->numbers('prices'), 'price'));
+    }
+    
+    public function decodeSaveName(string $name): string {
+        return trim($this->text->decode(explode("\0", $name, 2)[0]));
     }
     
     /** @throws DOMException */
@@ -138,7 +157,11 @@ final class Catalog {
         $prices = array_column($this->numbers('prices'), 'price');
         $enemyNames = $this->names('enemy-names');
         $drops = $this->enemyDrops();
+        $quest = QuestItems::read($this->binary(...));
         $sources = $this->itemSources($prices, $enemyNames, $drops);
+        foreach ($quest['sources'] as $item => $scripted) {
+            $sources[$item] = array_merge($sources[$item] ?? [], $scripted);
+        }
         $magic = $this->numbers('magic');
         $attackNames = $this->names('attack-names');
         $spellNames = $this->names('spell-names');
@@ -196,7 +219,7 @@ final class Catalog {
                     'school' => $index < 20 ? 'black' : 'white',
                     'tome-id' => $tome, 'tome-name' => $items[$tome - 0x30],
                     'default-target' => (ord($targetBits[intdiv($index, 8)]) & (1 << ($index % 8))) ? 'enemies' : 'allies',
-                ] + $record + self::magicProperties($record));
+                ] + $record + self::magicProperties($record) + AbilityEffects::properties($record));
             self::setCast($spell, $actions[$tome - 0x77], $castNames, $magic);
             self::appendSources($spell, $sources[$tome] ?? []);
         }
@@ -223,7 +246,7 @@ final class Catalog {
                         7 => 'random-ally',
                         default => 'random-combatant',
                     },
-                ] + self::magicProperties($magic[$magicId - 1]));
+                ] + self::magicProperties($magic[$magicId - 1]) + AbilityEffects::properties($magic[$magicId - 1], $attack['level']));
         }
         $inventory = self::append($root, 'items');
         foreach ($this->names('inventory-names') as $index => $name) {
@@ -239,6 +262,9 @@ final class Catalog {
                 self::setCast($item, $actions[$id - 0x0E], $castNames, $magic);
             }
             self::appendSources($item, $sources[$id] ?? []);
+            foreach ($quest['uses'][$id] ?? [] as $use) {
+                self::append($item, 'use', $use);
+            }
         }
         return $document;
     }
@@ -315,7 +341,7 @@ final class Catalog {
         $item->setAttribute('cast-base-accuracy', (string) $magic[$id - 1]['accuracy']);
         $item->setAttribute('cast-power', (string) $magic[$id - 1]['power']);
         $item->setAttribute('cast-effect', (string) $magic[$id - 1]['effect']);
-        foreach (self::magicProperties($magic[$id - 1]) as $name => $value) {
+        foreach (self::magicProperties($magic[$id - 1]) + AbilityEffects::properties($magic[$id - 1], $action['level']) as $name => $value) {
             $item->setAttribute('cast-' . $name, (string) $value);
         }
         $item->setAttribute('cast-target', $target);
@@ -391,6 +417,9 @@ final class Catalog {
             $item->setAttribute('buy-price', (string) min($prices));
         }
         foreach ($sources as $source) {
+            if (isset($source['map-id']) && is_int($source['map-id'])) {
+                $source['map-name'] = MapNames::get($source['map-id']);
+            }
             self::append($item, 'source', $source);
         }
     }

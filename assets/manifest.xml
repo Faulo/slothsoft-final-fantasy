@@ -38,6 +38,7 @@
         </directory>
         <custom-asset name="font" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\VersionParameters" />
         <directory name="gfx">
+            <custom-asset name="map" executable-builder="Slothsoft\FinalFantasy\II\MapBuilder" parameter-filter="Slothsoft\FinalFantasy\II\MapParameters" />
             <custom-asset name="enemy" executable-builder="Slothsoft\FinalFantasy\II\EnemySpriteBuilder" parameter-filter="Slothsoft\FinalFantasy\II\EnemySpriteParameters" />
             <custom-asset name="item-icon-masks" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\VersionParameters" />
             <custom-asset name="menu" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\MenuGlyphParameters" />
@@ -45,6 +46,8 @@
         </directory>
         <directory name="api">
             <custom-asset name="data" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\VersionParameters" />
+            <custom-asset name="maps" executable-builder="Slothsoft\FinalFantasy\II\MapBuilder" parameter-filter="Slothsoft\FinalFantasy\II\MapParameters" />
+            <custom-asset name="editor" executable-builder="Slothsoft\FinalFantasy\II\EditorBuilder" parameter-filter="Slothsoft\FinalFantasy\II\EditorParameters" />
         </directory>
     </directory>
 </assets>

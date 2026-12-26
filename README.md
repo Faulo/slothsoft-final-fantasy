@@ -163,7 +163,67 @@ ROM order. Its 584×16 PNG contains 73 tiles per row across two rows.
 `ii/gfx/enemy?version=ChaosRush&id=0` renders a transparent PNG from the
 enemy's battle formation, including the ROM's palettes and boss tile layouts.
 `ii/css/default` provides the panel theme and selects the configured alias's font from
-the panel's `data-ff-version`. Save editing is currently available for Final Fantasy I.
+the panel's `data-ff-version`.
+
+### Final Fantasy II atlas
+
+`ii/api/maps?version=ChaosRush&map=80` returns the atlas index and the
+selected map's placed objects, doors, connections, chests and encounters.
+`ii/gfx/map?version=ChaosRush&map=80` returns the 512×512 background for
+that map. The default `world` map renders the 4096×4096 overworld and
+lists its entrances. Field map IDs are decimal values from 0 through 255
+and coordinates are zero-based in 16-pixel tiles. The atlas labels known
+areas in the shared map layout and identifies each alternate state by its
+original map ID.
+
+The item catalog associates chests, shops and NPC interactions with map
+coordinates. Guarded chests refer to the formation selected when they are
+opened. Quest item entries use the game’s NPC response and reward routines
+and the overworld’s item checks, including the Ring’s minimap shortcut.
+Scripted awards can carry a prerequisite item or the numeric dialogue keyword
+index.
+
+### Final Fantasy II battery saves
+
+`ii/api/editor` accepts the same alias parameter and a private editor URL
+with a random `user` identifier. Upload an 8 KiB NES battery save containing
+a valid in-game save. Select a slot through `slot`, then submit `ff-action`
+as `preview`, `save` or `download` with that slot in `ff-slot` and the
+changes in `edit`. Use `ff-action=upload` with the multipart `ff-save`
+field to replace the stored battery. Previews leave the stored battery
+untouched. Download returns the full updated battery file.
+
+The four 768-byte slot records start at offsets `0x300`, `0x600`, `0x900`
+and `0xC00`. The game checks the `0x5A` marker at slot offset `0x2FE`
+and requires the sum of all slot bytes modulo 256 to equal 255. The editor
+writes the selected slot with its recomputed checksum and preserves the
+rest of the battery. The detailed offsets are in
+`ii/savegame/battery`. Edits cover gil, base character stats, the seven
+equipment and battle-item slots, inventory, weapon and evasion progression,
+and learned spell slots with their levels and experience. Held items use
+the selected ROM's item IDs. Spell editing uses catalog spell IDs and
+converts them to their saved learned-spell bytes.
+
+The editor stores batteries in the host's private data directory under
+the configured alias. Keep the editor URL private. Anyone with its
+`user` identifier can access that battery through the same alias.
+
+### Final Fantasy II battle effects
+
+The catalog exposes the ROM effect kind and per-target ranges for enemy
+actions and for casts from items, weapons and tomes. The ranges use base
+power and possible hit counts before caster stat bonuses, target defenses
+and elemental or family modifiers. The game halves accuracy and quarters
+power on multi-target casts. Restore and drain amounts also depend on
+current and maximum HP or MP.
+
+Enemy scripts fall back to physical attacks when they run out of MP or
+when Silence or Amnesia blocks a magical action. Sleep, paralysis and
+petrification can prevent an action. Confuse changes how the next target
+is selected. Self-Destruct only takes effect after the caster has lost HP.
+Boss appearances in separate scripted encounters have their own formation
+and enemy records.
+[Battle action selection](https://github.com/everything8215/ff2/blob/8d26190877e02151c57fd9124a7831377ab0d57b/ff2j.asm#L14291)
 
 Development tests exercise both `test-files/ff2-demiforce.zip` and
 `test-files/ff2-chaosrush.zip` in the same process. The ROM tables follow the

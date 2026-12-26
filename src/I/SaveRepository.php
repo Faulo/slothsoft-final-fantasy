@@ -3,12 +3,14 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FinalFantasy\I;
 
+use Closure;
 use InvalidArgumentException;
 use RuntimeException;
 
 /** Private persistent saves; the random URL identifier grants access to its save. */
 final class SaveRepository {
-    public function __construct(private string $directory) {
+    /** @param (Closure(string): void)|null $validator */
+    public function __construct(private string $directory, private ?Closure $validator = null) {
     }
     
     public static function userId(string $user): string {
@@ -30,7 +32,7 @@ final class SaveRepository {
         if ($contents === false) {
             throw new RuntimeException('Could not load the saved game.');
         }
-        new Save($contents);
+        $this->validate($contents);
         return $contents;
     }
     
@@ -48,7 +50,7 @@ final class SaveRepository {
     }
     
     public function store(string $user, string $contents): void {
-        new Save($contents);
+        $this->validate($contents);
         $path = $this->path($user);
         if (! is_dir($this->directory) && ! mkdir($this->directory, 0700, true) && ! is_dir($this->directory)) {
             throw new RuntimeException('Could not create the save directory.');
@@ -65,6 +67,14 @@ final class SaveRepository {
             if (is_file($temporary)) {
                 unlink($temporary);
             }
+        }
+    }
+    
+    private function validate(string $contents): void {
+        if ($this->validator === null) {
+            new Save($contents);
+        } else {
+            ($this->validator)($contents);
         }
     }
     

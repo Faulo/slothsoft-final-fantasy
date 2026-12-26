@@ -19,31 +19,31 @@
   shared game routines. Expose equipment resistances, stat boosts and attack
   effects, item and tome battle uses, field consumable effects, and buy prices.
 - [x] Surface ROM-backed shop, chest, drop, and starting equipment sources.
-- [ ] Follow the event and NPC scripts for quest-item uses and scripted
+- [x] Follow the event and NPC scripts for quest-item uses and scripted
   acquisition. Add location names and encounter links to acquisition sources as
   map and encounter data becomes available.
 - [x] Compare the guide's enemy ability power, accuracy, level, and target
   with the ROM action records.
-- [ ] Derive ability damage and effect ranges and document conditions that
+- [x] Derive ability damage and effect ranges and document conditions that
   change a monster's actions between battle phases.
 
 ## Final Fantasy II maps
 
-- [ ] Extract the world map, settlements, and dungeon floors using FF I's map
+- [x] Extract the world map, settlements, and dungeon floors using FF I's map
   assets and pages as the model. Include locations, connections, and placed
   content as supported by the ROM data. Keep map requests tied to the selected
   alias and verify rendering with both fixtures.
 
 ## Final Fantasy II save editor
 
-- [ ] Build an editor for FF II battery saves using FF I's upload, preview, save,
+- [x] Build an editor for FF II battery saves using FF I's upload, preview, save,
   and download flow. Document the FF II save layout and expose character stats,
   skill and spell progression, inventory, and equipment as supported by that
   layout. Use the selected ROM's catalog and verify save round trips.
 
 ## Farah v2 compatibility
 
-- [ ] Add support for the v2 release candidates of `slothsoft/farah` and
+- [x] Add support for the v2 release candidates of `slothsoft/farah` and
   `slothsoft/farah-testing`, alongside v1. Check Composer resolution with
   Savegame and the supported PHP versions, then update the test matrix to
   exercise asset lookup and rendering on both Farah versions.

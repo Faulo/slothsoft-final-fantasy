@@ -49,6 +49,11 @@ final class MapGraphics {
     }
     
     public static function world(string $layout, string $tiles, string $quadrants, string $attributes, string $palette): string {
+        return self::render(self::worldLayout($layout), 256, $tiles, $quadrants, $attributes, $palette);
+    }
+    
+    /** Decode the overworld's 256 row pointers shared by the NES games. */
+    public static function worldLayout(string $layout): string {
         if (strlen($layout) !== 16384) {
             throw new InvalidArgumentException('Expected the overworld layout bank.');
         }
@@ -60,10 +65,11 @@ final class MapGraphics {
             }
             $map .= self::decompress(substr($layout, $pointer), 256);
         }
-        return self::render($map, 256, $tiles, $quadrants, $attributes, $palette);
+        return $map;
     }
     
-    private static function render(string $map, int $width, string $tiles, string $quadrants, string $attributes, string $palette): string {
+    /** Render a tile layout with four consecutive quadrant tables and palette selectors. */
+    public static function render(string $map, int $width, string $tiles, string $quadrants, string $attributes, string $palette): string {
         if (strlen($tiles) !== 4096 || strlen($quadrants) !== 512 || strlen($attributes) !== 128 || strlen($palette) !== 16) {
             throw new InvalidArgumentException('Incomplete map graphics.');
         }
