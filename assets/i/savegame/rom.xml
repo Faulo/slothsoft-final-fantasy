@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <savegame xmlns="http://schema.slothsoft.net/savegame/editor" version="0.4">
-    <!-- Offsets are PRG-relative. The NES extractor validates the US release and removes its container header. -->
+    <!-- Offsets are PRG-relative and follow the US data layout. -->
     <!-- Layout: https://github.com/Entroper/FF1Disassembly/tree/master/Final%20Fantasy%20Disassembly -->
     <archive path="game.nes" type="NES">
         <file file-name="1">

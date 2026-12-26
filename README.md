@@ -1,7 +1,7 @@
 # slothsoft/final-fantasy
 
 A Farah module for Final Fantasy game data and save editing. It supports
-the original US NES release of Final Fantasy I and reference data for
+Final Fantasy I ROMs using the US NES layout and reference data for
 Final Fantasy II ROMs compatible with the Neo Demiforce and Chaos Rush data
 layout. Requires PHP 8.2 or later and
 `slothsoft/savegame` 1.7 or later.
@@ -37,7 +37,8 @@ insensitive, including nested entries). Other files in the archive are ignored.
 Configuration reuses a private, unpacked copy for unchanged ZIP contents and
 returns its path from `getRomPath()`. Plain ROMs are read in place. Invalid archives,
 multiple ROMs and oversized entries are rejected when configuring the path.
-The existing US-ROM validation still runs when the game data is loaded.
+The package checks the iNES container and the US name-table layout when it
+loads game data.
 ZIP support requires PHP's `ext-zip` extension.
 
 The path belongs to the PHP runtime (a container path in DDEV). There is no
@@ -49,10 +50,28 @@ ships without a ROM.
 The XML API reports unavailable game data without exposing the configured
 filesystem path when the ROM cannot be read.
 
-Only the original US PRG is accepted, SHA-256
-`fa456d852372173ea31b192459ba1a2026f779df67793327ba6e132476c1d034`.
-iNES headers and optional trainers are handled separately. Japanese releases,
-randomizers and other modified PRGs are not supported.
+Final Fantasy I assets also accept a host-configured `version` alias. For
+example, register a second path and request `i/api/data?version=US`:
+
+```php
+Configuration::setRomPath('i', '/private/games/Final Fantasy (USA).nes', 'US');
+// Optional default for assets whose URLs omit version.
+Configuration::setDefaultRomVersion('US', title: 'i');
+```
+
+Multiple aliases can point to the same file. Without a named default,
+unversioned assets use the path configured through `FF1_ROM_PATH` or
+`Configuration::setRomPath('i', $path)`. A named catalog reports its alias
+as `rom-version` and the selected PRG's digest as `rom-sha256`.
+The original US ROM remains the reference fixture. Other ROMs need the
+same table, menu graphics, and save layouts.
+
+Pass `version` to the catalog, font, maps, graphics, and editor, either in the
+asset query or through an inherited Farah parameter. Host templates preserve
+the alias in dependent URLs and editor forms. With `i/css/default`, place
+`data-ff-game="i"` and `data-ff-version` on a container to select its alias's
+font, cursor, and item images. The default editor keeps the legacy save store.
+Other aliases have separate save stores.
 
 The catalog XML, PNGs, and font are generated on demand and reused across
 requests from the configured server cache directory. Copying in different ROM

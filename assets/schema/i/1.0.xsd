@@ -352,6 +352,7 @@ This namespace describes game data extracted from the original US NES release of
             <xs:attribute name="version" type="xs:string" fixed="1.0" />
             <xs:attribute name="region" type="xs:string" fixed="US" />
             <xs:attribute name="rom-sha256" type="xs:string" />
+            <xs:attribute name="rom-version" type="xs:string" />
             <xs:attribute name="user" type="xs:string" />
         </xs:complexType>
         <xs:key name="classId">

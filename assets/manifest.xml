@@ -10,18 +10,20 @@
     </directory>
     <directory name="i">
         <resource-directory name="xsl" type="application/xslt+xml" />
-        <resource-directory name="css" type="text/css" />
+        <directory name="css">
+            <custom-asset name="default" executable-builder="Slothsoft\FinalFantasy\StylesheetBuilder" />
+        </directory>
         <resource-directory name="savegame" type="application/xml" />
-        <custom-asset name="font" executable-builder="Slothsoft\FinalFantasy\I\MenuFontBuilder" />
+        <custom-asset name="font" executable-builder="Slothsoft\FinalFantasy\I\MenuFontBuilder" parameter-filter="Slothsoft\FinalFantasy\VersionParameters" />
         <directory name="gfx">
             <custom-asset name="map" executable-builder="Slothsoft\FinalFantasy\I\MapBuilder" parameter-filter="Slothsoft\FinalFantasy\I\MapParameters" />
-            <custom-asset name="cursor" executable-builder="Slothsoft\FinalFantasy\I\MenuCursorBuilder" />
-            <custom-asset name="items" executable-builder="Slothsoft\FinalFantasy\I\ItemIconBuilder" />
+            <custom-asset name="cursor" executable-builder="Slothsoft\FinalFantasy\I\MenuCursorBuilder" parameter-filter="Slothsoft\FinalFantasy\VersionParameters" />
+            <custom-asset name="items" executable-builder="Slothsoft\FinalFantasy\I\ItemIconBuilder" parameter-filter="Slothsoft\FinalFantasy\VersionParameters" />
             <directory name="class" path-resolver="Slothsoft\FinalFantasy\I\SpritePathResolver" />
             <directory name="enemy" path-resolver="Slothsoft\FinalFantasy\I\SpritePathResolver" />
         </directory>
         <directory name="api">
-            <custom-asset name="data" executable-builder="Slothsoft\FinalFantasy\I\PageDataBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\DenyAllParameterFilter" />
+            <custom-asset name="data" executable-builder="Slothsoft\FinalFantasy\I\PageDataBuilder" parameter-filter="Slothsoft\FinalFantasy\VersionParameters" />
             <custom-asset name="editor" executable-builder="Slothsoft\FinalFantasy\I\PageDataBuilder" parameter-filter="Slothsoft\FinalFantasy\I\PageParameters" />
         </directory>
         <directory name="examples">

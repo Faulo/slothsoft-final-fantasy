@@ -17,6 +17,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\VersionParameters;
 
 /** ROM-backed reference data and persistent private equipment editing. */
 final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
@@ -26,10 +27,15 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+        $version = VersionParameters::resolve($args);
+        $isEditor = (string) $context->getUrlPath() === '/i/api/editor';
         $document = new DOMDocument('1.0', 'UTF-8');
         $root = $document->createElementNS(self::NS, 'sf1:final-fantasy');
         $document->appendChild($root);
-        $path = Configuration::getRomPath('i');
+        if ($version !== null) {
+            $root->setAttribute('rom-version', $version);
+        }
+        $path = Configuration::getRomPath('i', $version);
         if ($path === null || ! is_file($path) || ! is_readable($path)) {
             $this->appendText($root, 'unavailable', 'Game data is currently unavailable.');
         } else {
@@ -41,7 +47,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
                     }
                     return $xml;
                 });
-                if ((string) $context->getUrlPath() !== '/i/api/editor') {
+                if (! $isEditor && $version === null) {
                     return new ExecutableStrategies(new FileWriterResultBuilder($file, self::FILE_NAME));
                 }
                 
@@ -52,11 +58,16 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
                 $document = $catalog;
                 $root = $document->documentElement;
                 assert($root instanceof DOMElement);
-                $user = $_GET['user'] ?? $args->get('user', '');
-                if (! is_string($user)) {
-                    throw new InvalidArgumentException('Invalid save user ID.');
+                if ($version !== null) {
+                    $root->setAttribute('rom-version', $version);
                 }
-                $this->processEditor($root, new Catalog($document), $path, $user);
+                if ($isEditor) {
+                    $user = $_GET['user'] ?? $args->get('user', '');
+                    if (! is_string($user)) {
+                        throw new InvalidArgumentException('Invalid save user ID.');
+                    }
+                    $this->processEditor($root, new Catalog($document), $path, $user, $version);
+                }
             } catch (HttpDownloadAssetException $exception) {
                 throw $exception;
             } catch (InvalidArgumentException|RuntimeException $exception) {
@@ -69,10 +80,14 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     }
     
     /** @throws DOMException */
-    private function processEditor(DOMElement $root, EquipmentCatalog $catalog, string $romPath, string $user): void {
+    private function processEditor(DOMElement $root, EquipmentCatalog $catalog, string $romPath, string $user, ?string $version): void {
         $user = SaveRepository::userId($user);
         $root->setAttribute('user', $user);
-        $repository = new SaveRepository(ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/i/users');
+        $directory = ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/i';
+        if ($version !== null && $version !== Configuration::getDefaultRomVersion('i')) {
+            $directory .= '/versions/' . hash('sha256', $version);
+        }
+        $repository = new SaveRepository($directory . '/users');
         $stored = $repository->load($user);
         $contents = $stored ?? Save::newGame(GameData::fromFile($romPath));
         $save = new Save($contents);

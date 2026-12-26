@@ -4,11 +4,11 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use Slothsoft\Core\IO\Sanitizer\StringSanitizer;
-use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AbstractMapParameterFilter;
+use Slothsoft\FinalFantasy\VersionParameters;
 
-final class PageParameters extends AbstractMapParameterFilter {
+final class PageParameters extends VersionParameters {
     /** @return array<string, StringSanitizer> */
     protected function createValueSanitizers(): array {
-        return ['user' => new StringSanitizer('')];
+        return parent::createValueSanitizers() + ['user' => new StringSanitizer('')];
     }
 }

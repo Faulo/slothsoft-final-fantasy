@@ -86,7 +86,7 @@
     --ff-link-visited: var(--ff-ochre);
     --ff-link-hover: var(--ff-interaction);
     --ff-link-active: var(--ff-white);
-    font-family: 'Final Fantasy I', monospace;
+    font-family: var(--ff-i-font, 'Final Fantasy I'), monospace;
     font-size: var(--ff-unit);
     font-style: normal;
     font-weight: 400;
@@ -265,7 +265,7 @@
     transform: translateY(-50%);
     width: 2em;
     height: 2em;
-    background-image: url('/slothsoft@final-fantasy/i/gfx/cursor');
+    background-image: var(--ff-i-cursor, url('/slothsoft@final-fantasy/i/gfx/cursor'));
     background-size: 100% 100%;
     background-repeat: no-repeat;
     image-rendering: pixelated;
@@ -526,7 +526,7 @@
     display: inline-block;
     width: var(--ff-unit);
     height: var(--ff-unit);
-    background-image: url('/slothsoft@final-fantasy/i/gfx/items');
+    background-image: var(--ff-i-items, url('/slothsoft@final-fantasy/i/gfx/items'));
     background-size: calc(var(--ff-unit) * 14) var(--ff-unit);
     background-position: calc(-1 * var(--ff-icon-index, 0) * var(--ff-unit)) 0;
     background-repeat: no-repeat;

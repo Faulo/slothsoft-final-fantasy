@@ -11,12 +11,14 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
+use Slothsoft\FinalFantasy\VersionParameters;
 
 final class MenuFontBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+        $version = VersionParameters::resolve($args);
         $fileName = 'final-fantasy-i.ttf';
         try {
-            $file = RomOutputCache::forConfiguredRom()->get($fileName, static fn(string $path): string => GameData::fromFile($path)->getMenuFont());
+            $file = RomOutputCache::forConfiguredRom($version)->get($fileName, static fn(string $path): string => GameData::fromFile($path)->getMenuFont());
         } catch (InvalidArgumentException|RuntimeException) {
             throw new HttpStatusException('The menu font is currently unavailable.', 503);
         }

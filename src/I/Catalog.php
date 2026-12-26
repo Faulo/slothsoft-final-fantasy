@@ -14,7 +14,7 @@ final readonly class Catalog implements EquipmentCatalog {
     public function __construct(private DOMDocument $document) {
     }
     
-    public static function fromDataset(DOMDocument $dataset): self {
+    public static function fromDataset(DOMDocument $dataset, string $romHash = GameData::US_PRG_SHA256): self {
         // The manifest reads and bounds the names. Decode the game's glyphs for the catalog.
         $input = clone $dataset;
         $xpath = new DOMXPath($input);
@@ -30,7 +30,7 @@ final readonly class Catalog implements EquipmentCatalog {
         }
         $processor = new XSLTProcessor();
         $processor->importStylesheet($stylesheet);
-        $processor->setParameter('', 'rom-sha256', GameData::US_PRG_SHA256);
+        $processor->setParameter('', 'rom-sha256', $romHash);
         $document = $processor->transformToDoc($input);
         if (! $document instanceof DOMDocument) {
             throw new RuntimeException('Could not transform the game data.');

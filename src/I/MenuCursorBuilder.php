@@ -11,12 +11,14 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
+use Slothsoft\FinalFantasy\VersionParameters;
 
 final class MenuCursorBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+        $version = VersionParameters::resolve($args);
         $fileName = 'menu-cursor.png';
         try {
-            $file = RomOutputCache::forConfiguredRom()->get($fileName, static fn(string $path): string => GameData::fromFile($path)->getMenuCursor());
+            $file = RomOutputCache::forConfiguredRom($version)->get($fileName, static fn(string $path): string => GameData::fromFile($path)->getMenuCursor());
         } catch (InvalidArgumentException|RuntimeException $exception) {
             throw new HttpStatusException('Menu cursor are currently unavailable.', 503);
         }

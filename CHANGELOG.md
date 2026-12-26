@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Let hosts select Final Fantasy I ROMs by alias across the catalog, graphics,
+  maps, font, and save editor. Keep the existing default routes and saves.
 - Add alias-selected Final Fantasy II reference catalogs and menu fonts
   for ROMs compatible with the Neo Demiforce and Chaos Rush data layout.
 - Render Final Fantasy II enemy sprites from each ROM's battle graphics.

@@ -20,11 +20,16 @@ final class GameData implements EquipmentCatalog {
     
     private Catalog $catalog;
     
+    private string $romHash;
+    
     /** @throws Exception */
     public function __construct(string|SplFileInfo $contents) {
         $temporary = null;
         $this->dataset = new DOMDocument('1.0', 'UTF-8');
+        $extractor = new NesArchiveExtractor();
         try {
+            $prg = is_string($contents) ? NesArchiveExtractor::extractPrg($contents) : $extractor->readPrg($contents);
+            $this->romHash = hash('sha256', $prg);
             if (is_string($contents)) {
                 $temporary = temp_file('final-fantasy-i-data');
                 if (file_put_contents($temporary, $contents) !== strlen($contents)) {
@@ -33,7 +38,7 @@ final class GameData implements EquipmentCatalog {
                 $contents = new SplFileInfo($temporary);
             }
             $dataset = ReadOnlyDataset::fromFile(new SplFileInfo(dirname(__DIR__, 2) . '/assets/i/savegame/rom.xml'),
-                'game.nes', $contents, 'NES', new NesArchiveExtractor(), uniqid('', true));
+                'game.nes', $contents, 'NES', $extractor, uniqid('', true));
             if (! $this->dataset->loadXML(implode('', iterator_to_array($dataset->toChunks(), false)))) {
                 throw new RuntimeException('Could not serialize the parsed game data.');
             }
@@ -170,6 +175,6 @@ final class GameData implements EquipmentCatalog {
     }
     
     private function getCatalog(): Catalog {
-        return $this->catalog ??= Catalog::fromDataset($this->dataset);
+        return $this->catalog ??= Catalog::fromDataset($this->dataset, $this->romHash);
     }
 }

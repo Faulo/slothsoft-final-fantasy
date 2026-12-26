@@ -2,13 +2,13 @@
 
 ## Final Fantasy I ROM aliases
 
-- [ ] Accept the `version` asset parameter as a host-defined ROM alias across
-  the catalog, save editor, maps, menu font, and graphics. Carry the selected
-  alias through page links, asset URLs, and editor form submissions.
-- [ ] Keep existing URLs without `version` working with the configured default,
+- [x] Accept the `version` asset parameter as a host-defined ROM alias across
+  the catalog, save editor, maps, menu font, and graphics. Document how host
+  templates carry the alias through links and editor form submissions.
+- [x] Keep existing URLs without `version` working with the configured default,
   including setups that use `FF1_ROM_PATH`. Use the known US ROM as the fixture
   for the supported ROM layout.
-- [ ] Verify that two aliases can point to the same ROM, that requests select the
+- [x] Verify that two aliases can point to the same ROM, that requests select the
   right source in the same process, and that caches and saved edits use the
   intended ROM. Keep existing saves available on the default route.
 

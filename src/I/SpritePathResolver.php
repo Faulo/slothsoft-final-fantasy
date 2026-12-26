@@ -6,9 +6,9 @@ namespace Slothsoft\FinalFantasy\I;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\AssetPathNotFoundException;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
-use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\DenyAllParameterFilter;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\FinalFantasy\VersionParameters;
 
 final class SpritePathResolver implements PathResolverStrategyInterface {
     private const SPRITES = [
@@ -32,7 +32,7 @@ final class SpritePathResolver implements PathResolverStrategyInterface {
         $child = LeanElement::createOneFromArray(Manifest::TAG_CUSTOM_ASSET, [
             Manifest::ATTR_NAME => $name,
             Manifest::ATTR_EXECUTABLE_BUILDER => $type['builder'],
-            Manifest::ATTR_PARAMETER_FILTER => DenyAllParameterFilter::class
+            Manifest::ATTR_PARAMETER_FILTER => VersionParameters::class
         ]);
         $context->normalizeManifestElement($child);
         return $child;

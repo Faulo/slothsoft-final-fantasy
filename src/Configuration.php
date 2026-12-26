@@ -13,7 +13,8 @@ final class Configuration {
     /** @var array<string, string> */
     private static array $romPaths = [];
     
-    private static ?string $defaultRomVersion = null;
+    /** @var array<string, string> */
+    private static array $defaultRomVersions = [];
     
     /** Accept a plain ROM or a ZIP containing exactly one .nes file. */
     public static function setRomPath(string $title, ?string $path, ?string $version = null): void {
@@ -33,24 +34,27 @@ final class Configuration {
         return self::$romPaths[self::romKey($title, $version)] ?? null;
     }
     
-    /** Select a host-configured Final Fantasy II alias for requests without a version. */
-    public static function setDefaultRomVersion(?string $version): void {
-        if ($version !== null) {
-            self::romKey('ii', $version);
+    /** Select a host-configured alias for requests without a version. */
+    public static function setDefaultRomVersion(?string $version, string $title = 'ii'): void {
+        self::romKey($title, $version ?? 'default');
+        if ($version === null) {
+            unset(self::$defaultRomVersions[$title]);
+        } else {
+            self::$defaultRomVersions[$title] = $version;
         }
-        self::$defaultRomVersion = $version;
     }
     
-    public static function getDefaultRomVersion(): ?string {
-        return self::$defaultRomVersion;
+    public static function getDefaultRomVersion(string $title = 'ii'): ?string {
+        return self::$defaultRomVersions[$title] ?? null;
     }
     
-    /** @return list<string> Configured Final Fantasy II aliases. */
-    public static function getRomVersions(): array {
+    /** @return list<string> Configured aliases for the given title. */
+    public static function getRomVersions(string $title = 'ii'): array {
+        $prefix = "$title/";
         $versions = [];
         foreach (array_keys(self::$romPaths) as $key) {
-            if (str_starts_with($key, 'ii/')) {
-                $versions[] = substr($key, 3);
+            if (str_starts_with($key, $prefix)) {
+                $versions[] = substr($key, strlen($prefix));
             }
         }
         return $versions;
@@ -145,7 +149,7 @@ final class Configuration {
         if ($title === 'i' && $version === null) {
             return $title;
         }
-        if ($title === 'ii' && $version !== null && self::isValidRomVersion($version)) {
+        if (($title === 'i' || $title === 'ii') && $version !== null && self::isValidRomVersion($version)) {
             return "$title/$version";
         }
         throw new InvalidArgumentException('Unsupported Final Fantasy title or ROM version.');

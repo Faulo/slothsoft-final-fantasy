@@ -18,7 +18,6 @@ use Slothsoft\FinalFantasy\Configuration;
  */
 final readonly class RomOutputCache {
     private const FORMAT_VERSION = 1;
-    private const MAX_ROM_SIZE = 16 + 512 + 0x40000;
     private const GENERATOR_INPUTS = [
         'assets/i/savegame/rom.xml', 'assets/i/savegame/battle-graphics.xml', 'assets/i/xsl/data.xsl',
         'src/I/Catalog.php', 'src/I/EnemyGraphics.php', 'src/I/GameData.php', 'src/I/ItemSources.php',
@@ -32,7 +31,7 @@ final readonly class RomOutputCache {
     
     public function __construct(private string $romPath) {
         clearstatcache(true, $romPath);
-        $bytes = is_file($romPath) ? @file_get_contents($romPath, false, null, 0, self::MAX_ROM_SIZE + 1) : false;
+        $bytes = is_file($romPath) ? @file_get_contents($romPath, false, null, 0, NesArchiveExtractor::MAX_ROM_SIZE + 1) : false;
         if ($bytes === false) {
             throw new RuntimeException('The Final Fantasy US ROM is not configured or readable.');
         }
@@ -40,8 +39,8 @@ final readonly class RomOutputCache {
         $this->romHash = hash('sha256', $bytes);
     }
     
-    public static function forConfiguredRom(): self {
-        $path = Configuration::getRomPath('i');
+    public static function forConfiguredRom(?string $version = null): self {
+        $path = Configuration::getRomPath('i', $version);
         if ($path === null) {
             throw new RuntimeException('The Final Fantasy US ROM is not configured or readable.');
         }

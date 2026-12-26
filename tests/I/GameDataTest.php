@@ -121,7 +121,7 @@ final class GameDataTest extends TestCase {
     }
     
     /**
-     * Exercise the public manifest with a synthetic PRG; production GameData still requires the US ROM hash.
+     * Exercise the public manifest with a synthetic PRG without the full US data layout.
      * @return array{DOMDocument, DOMDocument}
      */
     private function parseSyntheticPrg(string $prg): array {
