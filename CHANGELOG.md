@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add alias-selected Final Fantasy II reference catalogs and menu fonts
+  for ROMs compatible with the Neo Demiforce and Chaos Rush data layout.
+- Render Final Fantasy II enemy sprites from each ROM's battle graphics.
+- Serve every Final Fantasy II menu tile as an individual, version-selected PNG.
+- Map Final Fantasy II menu tiles without a standard Unicode equivalent to
+  private-use characters and retain their shading in the selected ROM's font.
+- Read Final Fantasy II text compression tables and learned spell labels
+  from the ROM. Equipment labels include their menu pictograms.
+
+### Fixed
+
+- Match Final Fantasy II armor stats to their item names and include the
+  leather headgear entry. Report magic evasion bonuses relative to an empty slot.
+
 ## [2.2.1] - 2026-12-04
 
 ### Changed

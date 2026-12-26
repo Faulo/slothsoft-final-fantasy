@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<savegame xmlns="http://schema.slothsoft.net/savegame/editor" version="0.4">
+    <!-- PRG-relative addresses in the supported layout.
+         https://github.com/everything8215/ff2/blob/8d26190877e02151c57fd9124a7831377ab0d57b/rom-map.txt -->
+    <archive path="game.nes" type="NES">
+        <file file-name="1">
+            <repeat-group name="item-names" position="0x28200 + 0x30 * 2" group-count="144" group-size="2">
+                <integer name="pointer" size="2" byte-order="little" />
+                <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
+            </repeat-group>
+            <repeat-group name="spell-names" position="0x28200 + 0xC0 * 2" group-count="40" group-size="2">
+                <integer name="pointer" size="2" byte-order="little" />
+                <string name="text" position-from="root" position="$pointer + 0x20000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
+            </repeat-group>
+            <repeat-group name="enemy-names" position="0x16C44" group-count="128" group-size="2">
+                <integer name="pointer" size="2" byte-order="little" />
+                <string name="text" position-from="root" position="$pointer + 0xC000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
+            </repeat-group>
+            <repeat-group name="attack-names" position="0x170BB" group-count="70" group-size="2">
+                <integer name="pointer" size="2" byte-order="little" />
+                <string name="text" position-from="root" position="$pointer + 0xC000" variable-resolution="scoped" type="null-delimited" encoding="ISO-8859-1" />
+            </repeat-group>
+            <repeat-group name="prices" position="0x38000" group-count="256" group-size="2">
+                <integer name="price" position="0" size="2" byte-order="little" />
+            </repeat-group>
+            <repeat-group name="weapons" position="0x300F6" group-count="64" group-size="9">
+                <integer name="type" position="0" size="1" />
+                <integer name="accuracy" position="1" size="1" />
+                <integer name="attack" position="2" size="1" />
+                <integer name="evasion-factor" position="3" size="1" />
+                <integer name="spell-penalty" position="4" size="1" />
+                <integer name="element-mask" position="5" size="1" />
+                <integer name="bonus-mask" position="6" size="1" />
+                <integer name="special-mask" position="7" size="1" />
+                <integer name="cast-id" position="8" size="1" />
+            </repeat-group>
+            <!-- The game's loader indexes this table by item ID + 1 - 0x70. The first record is for an empty slot. -->
+            <repeat-group name="armor" position="0x30000" group-count="41" group-size="6">
+                <integer name="defense" position="0" size="1" />
+                <integer name="evasion-penalty" position="1" size="1" />
+                <integer name="spell-penalty" position="2" size="1" />
+                <integer name="resist-mask" position="3" size="1" />
+                <integer name="stat-boost" position="4" size="1" />
+                <integer name="magic-defense" position="5" size="1" />
+            </repeat-group>
+            <repeat-group name="magic" position="0x305D9" group-count="70" group-size="7">
+                <integer name="effect" position="0" size="1" />
+                <integer name="accuracy" position="1" size="1" />
+                <integer name="power" position="2" size="1" />
+                <integer name="parameter-1" position="3" size="1" />
+                <integer name="parameter-2" position="4" size="1" />
+            </repeat-group>
+            <repeat-group name="enemies" position="0x307C3" group-count="128" group-size="10">
+                <integer name="ai-id" position="0" size="1" />
+                <integer name="hp-id" position="1" size="1" />
+                <integer name="mp-id" position="2" size="1" />
+                <integer name="attack-stats" position="3" size="1" />
+                <integer name="attack-power-special" position="4" size="1" />
+                <integer name="evasion-stats" position="5" size="1" />
+                <integer name="defense-magic-evasion-level" position="6" size="1" />
+                <integer name="magic-evasion-type" position="7" size="1" />
+                <integer name="resistance-weakness" position="8" size="1" />
+                <integer name="intellect-absorption" position="9" size="1" />
+            </repeat-group>
+            <repeat-group name="enemy-levels" position="0x17700" group-count="128" group-size="1">
+                <integer name="level" position="0" size="1" />
+            </repeat-group>
+            <repeat-group name="enemy-vitals" position="0x30CC3" group-count="32" group-size="2">
+                <integer name="value" position="0" size="2" byte-order="little" />
+            </repeat-group>
+            <repeat-group name="enemy-stat-values" position="0x30D03" group-count="112" group-size="1">
+                <integer name="value" position="0" size="1" />
+            </repeat-group>
+            <repeat-group name="enemy-ai" position="0x30D73" group-count="58" group-size="8">
+                <repeat-group name="moves" group-count="8" group-size="1">
+                    <integer name="id" size="1" />
+                </repeat-group>
+            </repeat-group>
+            <repeat-group name="enemy-attacks" position="0x30336" group-count="135" group-size="5">
+                <integer name="magic-id" position="0" size="1" />
+                <integer name="level" position="1" size="1" />
+                <integer name="accuracy" position="2" size="1" />
+            </repeat-group>
+            <!-- Menu tiles 6E–FF include the weapon and shield pictograms. -->
+            <binary name="menu-font" position="0x24A00" size="0x920" />
+            <!-- The text decoder reads one tile from each table for codes 3B–6D. -->
+            <binary name="text-first-tiles" position="0x3EEE2" size="0x33" />
+            <binary name="text-second-tiles" position="0x3EF15" size="0x33" />
+        </file>
+    </archive>
+</savegame>

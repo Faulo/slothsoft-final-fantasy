@@ -16,18 +16,9 @@ final class MenuFontTest extends TestCase {
         $font = MenuFont::toTrueType($tiles);
         self::assertSame("\0\1\0\0", substr($font, 0, 4));
         self::assertSame(0xB1B0AFBA, array_sum(self::unpack('N*', $font)) & 0xFFFFFFFF);
-        $tables = [];
-        for ($offset = 12; $offset < 172; $offset += 16) {
-            $tag = substr($font, $offset, 4);
-            $entry = self::unpack('Nchecksum/Noffset/Nlength', substr($font, $offset + 4, 12));
-            $data = substr($font, $entry['offset'], $entry['length']);
-            $tables[$tag] = $data;
-            if ($tag === 'head') {
-                $data = substr_replace($data, str_repeat("\0", 4), 8, 4);
-            }
-            $data .= str_repeat("\0", (4 - strlen($data) % 4) % 4);
-            self::assertSame($entry['checksum'], array_sum(self::unpack('N*', $data)) & 0xFFFFFFFF, $tag);
-        }
+        $tables = self::readTables($font);
+        self::assertArrayNotHasKey('COLR', $tables);
+        self::assertArrayNotHasKey('CPAL', $tables);
         self::assertSame(54, strlen($tables['head']));
         self::assertSame(36, strlen($tables['hhea']));
         self::assertSame(32, strlen($tables['maxp']));
@@ -68,6 +59,16 @@ final class MenuFontTest extends TestCase {
         self::assertNotSame($font, MenuFont::toTrueType($tiles));
     }
     
+    public function testOptionalSecondaryInkIncludesBothForegroundColors(): void {
+        $tiles = str_repeat("\0", 0x920);
+        // Tile 6E starts with colors 3, 1, 2 and 0 in that order.
+        $tiles[0] = "\xC0";
+        $tiles[8] = "\xA0";
+        $font = MenuFont::encode($tiles, [ord('A') => 0x6E], 'Test font', 0x6E, includeSecondaryInk: true);
+        $tables = self::readTables($font);
+        self::assertSame([1, 0, 896, 256, 1024], array_values(self::unpack('n5', substr($tables['glyf'], 0, 10))));
+    }
+
     public function testSelectedUnicodeIconsMapToTheirOriginalTiles(): void {
         $expected = [
             0x1F5E1 => 0xD4, 0x1F528 => 0xD5, 0x1F52A => 0xD6,
@@ -82,6 +83,26 @@ final class MenuFontTest extends TestCase {
         }
     }
     
+    /** @return array<string, string> */
+    private static function readTables(string $font): array {
+        $tableCount = self::unpack('n', substr($font, 4, 2))[1];
+        $tables = [];
+        for ($offset = 12; $offset < 12 + 16 * $tableCount; $offset += 16) {
+            $tag = substr($font, $offset, 4);
+            $entry = self::unpack('Nchecksum/Noffset/Nlength', substr($font, $offset + 4, 12));
+            $data = substr($font, $entry['offset'], $entry['length']);
+            $tables[$tag] = $data;
+            if ($tag === 'head') {
+                $data = substr_replace($data, str_repeat("\0", 4), 8, 4);
+            }
+            $data .= str_repeat("\0", (4 - strlen($data) % 4) % 4);
+            if ($data !== '') {
+                self::assertSame($entry['checksum'], array_sum(self::unpack('N*', $data)) & 0xFFFFFFFF, $tag);
+            }
+        }
+        return $tables;
+    }
+
     /** @return array<int, int> */
     private static function readCmap12(string $data): array {
         $header = self::unpack('nformat/nreserved/Nlength/Nlanguage/Ncount', $data);

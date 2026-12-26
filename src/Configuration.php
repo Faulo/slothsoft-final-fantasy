@@ -13,31 +13,59 @@ final class Configuration {
     /** @var array<string, string> */
     private static array $romPaths = [];
     
+    private static ?string $defaultRomVersion = null;
+    
     /** Accept a plain ROM or a ZIP containing exactly one .nes file. */
-    public static function setRomPath(string $title, ?string $path): void {
-        self::validateTitle($title);
+    public static function setRomPath(string $title, ?string $path, ?string $version = null): void {
+        $key = self::romKey($title, $version);
         if ($path === null) {
-            unset(self::$romPaths[$title]);
+            unset(self::$romPaths[$key]);
         } elseif ($path === '') {
             throw new InvalidArgumentException('The ROM path must not be empty. Use null to clear it.');
         } else {
-            self::$romPaths[$title] = strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'zip'
-                ? self::unpackRom($path) : $path;
+            self::$romPaths[$key] = strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'zip'
+                ? self::unpackRom($path, $title) : $path;
         }
     }
     
     /** Return the plain ROM path, using a cached copy for ZIP sources. */
-    public static function getRomPath(string $title): ?string {
-        self::validateTitle($title);
-        return self::$romPaths[$title] ?? null;
+    public static function getRomPath(string $title, ?string $version = null): ?string {
+        return self::$romPaths[self::romKey($title, $version)] ?? null;
     }
     
-    private static function unpackRom(string $path): string {
+    /** Select a host-configured Final Fantasy II alias for requests without a version. */
+    public static function setDefaultRomVersion(?string $version): void {
+        if ($version !== null) {
+            self::romKey('ii', $version);
+        }
+        self::$defaultRomVersion = $version;
+    }
+    
+    public static function getDefaultRomVersion(): ?string {
+        return self::$defaultRomVersion;
+    }
+    
+    /** @return list<string> Configured Final Fantasy II aliases. */
+    public static function getRomVersions(): array {
+        $versions = [];
+        foreach (array_keys(self::$romPaths) as $key) {
+            if (str_starts_with($key, 'ii/')) {
+                $versions[] = substr($key, 3);
+            }
+        }
+        return $versions;
+    }
+    
+    public static function isValidRomVersion(string $version): bool {
+        return preg_match('/\A[^\x00-\x1F\x7F\x{FFFE}\x{FFFF}]+\z/u', $version) === 1;
+    }
+    
+    private static function unpackRom(string $path, string $title): string {
         $digest = @hash_file('sha256', $path);
         if ($digest === false) {
             throw new InvalidArgumentException('The ROM ZIP is unreadable or invalid.');
         }
-        $directory = ServerEnvironment::getCacheDirectory() . '/slothsoft/final-fantasy/i/roms-v1';
+        $directory = ServerEnvironment::getCacheDirectory() . "/slothsoft/final-fantasy/$title/roms-v1";
         $target = "$directory/$digest.nes";
         if (is_file($target)) {
             return $target;
@@ -99,9 +127,9 @@ final class Configuration {
                 throw new InvalidArgumentException('The ROM ZIP must contain exactly one .nes file.');
             }
             $info = $zip->statIndex($entry);
-            // The US iNES file can include a 512-byte trainer, but no CHR ROM.
+            // Supported games have 256 KiB PRG, no CHR ROM, and can have a trainer.
             if ($info === false || $info['size'] > 16 + 512 + 0x40000) {
-                throw new InvalidArgumentException('The ZIP entry exceeds the supported US ROM size.');
+                throw new InvalidArgumentException('The ZIP entry exceeds the supported ROM size.');
             }
             $contents = $zip->getFromIndex($entry);
             if ($contents === false) {
@@ -113,9 +141,13 @@ final class Configuration {
         }
     }
     
-    private static function validateTitle(string $title): void {
-        if ($title !== 'i') {
-            throw new InvalidArgumentException('Only Final Fantasy I is currently supported.');
+    private static function romKey(string $title, ?string $version): string {
+        if ($title === 'i' && $version === null) {
+            return $title;
         }
+        if ($title === 'ii' && $version !== null && self::isValidRomVersion($version)) {
+            return "$title/$version";
+        }
+        throw new InvalidArgumentException('Unsupported Final Fantasy title or ROM version.');
     }
 }

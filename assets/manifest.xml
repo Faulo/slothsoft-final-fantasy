@@ -4,6 +4,9 @@
         <directory name="i">
             <resource name="1.0" path="1.0.xsd" type="application/xml" />
         </directory>
+        <directory name="ii">
+            <resource name="1.0" path="1.0.xsd" type="application/xml" />
+        </directory>
     </directory>
     <directory name="i">
         <resource-directory name="xsl" type="application/xslt+xml" />
@@ -24,6 +27,22 @@
         <directory name="examples">
             <resource name="maps" path="maps.xhtml" type="application/xhtml+xml" />
             <resource name="panels" path="panels.xhtml" type="application/xhtml+xml" />
+        </directory>
+    </directory>
+    <directory name="ii">
+        <resource-directory name="savegame" type="application/xml" />
+        <directory name="css">
+            <custom-asset name="default" executable-builder="Slothsoft\FinalFantasy\II\StylesheetBuilder" />
+        </directory>
+        <custom-asset name="font" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\VersionParameters" />
+        <directory name="gfx">
+            <custom-asset name="enemy" executable-builder="Slothsoft\FinalFantasy\II\EnemySpriteBuilder" parameter-filter="Slothsoft\FinalFantasy\II\EnemySpriteParameters" />
+            <custom-asset name="item-icon-masks" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\VersionParameters" />
+            <custom-asset name="menu" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\MenuGlyphParameters" />
+            <custom-asset name="menu-tiles" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\VersionParameters" />
+        </directory>
+        <directory name="api">
+            <custom-asset name="data" executable-builder="Slothsoft\FinalFantasy\II\CatalogBuilder" parameter-filter="Slothsoft\FinalFantasy\II\VersionParameters" />
         </directory>
     </directory>
 </assets>

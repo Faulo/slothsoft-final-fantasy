@@ -1,0 +1,13 @@
+@import url('/slothsoft@final-fantasy/i/css/default');
+
+.ff-ii-lists {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1em;
+    padding: .5em;
+}
+
+.ff-ii-lists th {
+    white-space: normal;
+}

@@ -1,7 +1,9 @@
 # slothsoft/final-fantasy
 
-A Farah module for Final Fantasy game data and save editing. Currently supports
-the original US NES release of Final Fantasy I. Requires PHP 8.2 or later and
+A Farah module for Final Fantasy game data and save editing. It supports
+the original US NES release of Final Fantasy I and reference data for
+Final Fantasy II ROMs compatible with the Neo Demiforce and Chaos Rush data
+layout. Requires PHP 8.2 or later and
 `slothsoft/savegame` 1.7 or later.
 
 ## Installation and private ROM configuration
@@ -59,6 +61,68 @@ is private and can be cleared to regenerate these files. The editor reuses
 the catalog and reads each user's save from the private data directory.
 
 ## Module and schema
+
+### Final Fantasy II reference data
+
+Register private ROMs under host-chosen aliases. A path can point to a plain
+NES file or a ZIP containing one NES file. Multiple aliases can share a path.
+
+```php
+use Slothsoft\FinalFantasy\Configuration;
+
+Configuration::setRomPath('ii', '/private/ff2-demiforce.zip', 'NeoDemiforce');
+Configuration::setRomPath('ii', '/private/ff2-chaosrush.zip', 'ChaosRush');
+Configuration::setDefaultRomVersion('NeoDemiforce');
+```
+
+Use the Farah `version` asset parameter to select the ROM per request. For example,
+`farah://slothsoft@final-fantasy/ii/api/data?version=ChaosRush` returns the
+Chaos Rush catalog in the `http://schema.slothsoft.net/final-fantasy/ii`
+namespace. A sitemap can also supply `version` with an inherited `sfm:param`.
+The host can choose a default for requests that omit `version`. The catalog's
+`version` attribute identifies the XML schema and `rom-version` echoes the
+selected alias. The catalog reports unavailable data when the selected ROM
+cannot be loaded. Compatible ROMs use the same PRG-relative table layout and
+shared menu character assignments as the two test fixtures.
+
+The shared `ii/savegame/rom` specification reads equipment, spell names, tome prices, magic,
+enemy stats, and enemy ability tables. Enemy ability IDs identify the ROM's
+attack records, so two uses of the same spell can have different levels and
+accuracy. Equipment uses weapon types and armor slots. Shields have their own
+evasion factor, and spells are grouped by black or white magic. The
+`price` attribute is the ROM's sell value in gil. Armor's `magic-defense`
+attribute holds the raw ROM byte, and `magic-evasion-bonus` gives the change
+in percentage points relative to an empty armor slot.
+`ii/gfx/menu?version=ChaosRush&id=0x6E` returns the 8×8 hand tile as an indexed
+PNG with the menu palette. The endpoint accepts raw ROM tile IDs from `0x6E`
+through `0xFF` in decimal or hexadecimal. ID `0x6F` is the shield and
+`0x8A` is capital A. The optional `transparent=1` makes the blue background
+transparent and retains all foreground shades.
+
+Equipment `name` contains the complete ROM label, including its leading
+private-use pictogram when present. A weapon's `kind` identifies its category.
+The catalog reads learned spell names directly from their own ROM entries
+and battle ability names from the attack-name table.
+The legacy `ii/gfx/item-icon-masks` PNG lists the private-use tiles used at
+the start of item labels in ascending tile ID order.
+
+The text decoder expands compressed text bytes using the selected ROM's tile
+pair tables. The menu font uses standard Unicode for the shared letters, digits,
+punctuation, and small capitals `ᴍʜᴘ`. Other menu tiles, including compound
+glyphs, use `U+E000` plus the raw tile ID, so shield tile `$6F` renders as
+`U+E06F`. Each ROM supplies its own tile outlines. Multicolor
+tiles retain the foreground and shade layers, with black and blue ROM pixels
+transparent. The panel applies its CSS text shadow to letters and icons.
+`ii/gfx/menu-tiles?version=ChaosRush` shows the entire menu tile block in
+ROM order. Its 584×16 PNG contains 73 tiles per row across two rows.
+`ii/gfx/enemy?version=ChaosRush&id=0` renders a transparent PNG from the
+enemy's battle formation, including the ROM's palettes and boss tile layouts.
+`ii/css/default` provides the panel theme and selects the configured alias's font from
+the panel's `data-ff-version`. Save editing is currently available for Final Fantasy I.
+
+Development tests exercise both `test-files/ff2-demiforce.zip` and
+`test-files/ff2-chaosrush.zip` in the same process. The ROM tables follow the
+[FF II disassembly](https://github.com/everything8215/ff2).
 
 ### Equipment acquisition
 

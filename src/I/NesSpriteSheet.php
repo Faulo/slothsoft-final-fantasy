@@ -50,11 +50,11 @@ final class NesSpriteSheet {
     }
     
     /** Row-major tiles. Palette assignments optionally select a four-color palette for each tile. */
-    public static function toTileGrid(string $tiles, string $palette, int $columns, int $transparent = 0, ?string $tilePalettes = null): string {
+    public static function toTileGrid(string $tiles, string $palette, int $columns, ?int $transparent = 0, ?string $tilePalettes = null): string {
         $paletteColors = strlen($palette);
         if ($tiles === '' || strlen($tiles) % 16 !== 0 || strlen($tiles) > 4096
             || $paletteColors < 4 || $paletteColors > 256 || $paletteColors % 4 !== 0
-            || ($tilePalettes === null && $paletteColors !== 4) || $transparent < 0 || $transparent > 3) {
+            || ($tilePalettes === null && $paletteColors !== 4) || ($transparent !== null && ($transparent < 0 || $transparent > 3))) {
             throw new InvalidArgumentException('Expected complete NES tiles, four-color palettes and a transparency index from 0 to 3.');
         }
         $count = intdiv(strlen($tiles), 16);
@@ -68,7 +68,9 @@ final class NesSpriteSheet {
         $paletteIndices = [];
         for ($base = 0; $base < $paletteColors; $base += 4) {
             $indices = pack('C4', $base, $base + 1, $base + 2, $base + 3);
-            $indices[$transparent] = chr($transparent);
+            if ($transparent !== null) {
+                $indices[$transparent] = chr($transparent);
+            }
             $paletteIndices[] = $indices;
         }
         $tileIndices = [];

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:sf2="http://schema.slothsoft.net/final-fantasy/ii"
+           xmlns:ssv="http://schema.slothsoft.net/schema/versioning"
+           targetNamespace="http://schema.slothsoft.net/final-fantasy/ii" elementFormDefault="qualified" version="1.0">
+    <xs:annotation>
+        <xs:appinfo>
+            <ssv:info>
+                <ssv:version>1.0</ssv:version>
+                <ssv:namespace>http://schema.slothsoft.net/final-fantasy/ii</ssv:namespace>
+                <ssv:prefix>sf2</ssv:prefix>
+            </ssv:info>
+        </xs:appinfo>
+    </xs:annotation>
+    <xs:complexType name="weapon">
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attribute name="kind" type="xs:string" use="required" />
+        <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="price" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="type" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="accuracy" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="attack" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="evasion-factor" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="spell-penalty" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="element-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="bonus-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="special-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="cast-id" type="xs:unsignedByte" use="required" />
+    </xs:complexType>
+    <xs:complexType name="shield">
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="price" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="evasion-factor" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="spell-penalty" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="resist-mask" type="xs:unsignedByte" use="required" />
+    </xs:complexType>
+    <xs:complexType name="piece">
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attribute name="kind" type="xs:string" use="required" />
+        <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="price" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="defense" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="evasion-penalty" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="spell-penalty" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="resist-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="stat-boost" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="magic-defense" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="magic-evasion-bonus" type="xs:short" />
+    </xs:complexType>
+    <xs:complexType name="spell">
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attribute name="school" type="xs:string" use="required" />
+        <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="price" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="effect" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="accuracy" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="power" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="parameter-1" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="parameter-2" type="xs:unsignedByte" use="required" />
+    </xs:complexType>
+    <xs:complexType name="ability">
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="level" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="accuracy" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="magic-id" type="xs:unsignedByte" />
+        <xs:attribute name="effect" type="xs:unsignedByte" />
+    </xs:complexType>
+    <xs:complexType name="enemy">
+        <xs:sequence>
+            <xs:element name="ability-ref" minOccurs="0" maxOccurs="8">
+                <xs:complexType>
+                    <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+        <xs:attribute name="name" type="xs:string" use="required" />
+        <xs:attribute name="id" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="rank" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="hp" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="mp" type="xs:unsignedShort" use="required" />
+        <xs:attribute name="hits" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="accuracy" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="attack" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="defense" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="evade-level" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="evade" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="magic-evade-level" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="magic-evade" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="resist-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="weakness-mask" type="xs:unsignedByte" use="required" />
+        <xs:attribute name="absorb-mask" type="xs:unsignedByte" use="required" />
+    </xs:complexType>
+    <xs:element name="final-fantasy">
+        <xs:complexType>
+            <xs:choice>
+                <xs:element name="unavailable" type="xs:string" />
+                <xs:sequence>
+                    <xs:element name="weapons">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="weapon" type="sf2:weapon" maxOccurs="unbounded" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
+                    <xs:element name="armor">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="shield" type="sf2:shield" maxOccurs="unbounded" />
+                                <xs:element name="piece" type="sf2:piece" maxOccurs="unbounded" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
+                    <xs:element name="spells">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="spell" type="sf2:spell" maxOccurs="unbounded" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
+                    <xs:element name="abilities">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="ability" type="sf2:ability" maxOccurs="unbounded" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
+                    <xs:element name="enemies">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element name="enemy" type="sf2:enemy" maxOccurs="unbounded" />
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
+                </xs:sequence>
+            </xs:choice>
+            <xs:attribute name="version" type="xs:string" use="required" fixed="1.0" />
+            <xs:attribute name="rom-version" type="xs:string" use="required" />
+        </xs:complexType>
+        <xs:key name="abilityId">
+            <xs:selector xpath="sf2:abilities/sf2:ability" />
+            <xs:field xpath="@id" />
+        </xs:key>
+        <xs:keyref name="enemyAbility" refer="sf2:abilityId">
+            <xs:selector xpath="sf2:enemies/sf2:enemy/sf2:ability-ref" />
+            <xs:field xpath="@id" />
+        </xs:keyref>
+    </xs:element>
+</xs:schema>

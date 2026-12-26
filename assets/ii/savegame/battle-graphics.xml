@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<savegame xmlns="http://schema.slothsoft.net/savegame/editor" version="0.4">
+    <!-- PRG-relative tables used by the battle setup, tilemap and palette routines. -->
+    <archive path="game.nes" type="NES">
+        <file file-name="1">
+            <binary name="formations" position="0x2C620" size="128 * 8" />
+            <binary name="enemy-sets" position="0x2CAA0" size="64 * 4" />
+            <binary name="enemy-counts" position="0x2CBA0" size="122 * 4" />
+            <binary name="widths" position="0x2CDBE" size="16" />
+            <binary name="heights" position="0x2CDCE" size="16" />
+            <binary name="boss-layouts" position="0x2CDDE" size="6 * 144 + 216" />
+            <binary name="boss-palettes" position="0x2D216" size="6 * 9 + 14" />
+            <binary name="first-tiles" position="0x2DFA5" size="9" />
+            <binary name="tiles-1" position="0x1C000" size="0x3800" />
+            <binary name="tiles-2" position="0x20000" size="0x3800" />
+            <binary name="palettes" position="0x1700" size="3 * 128" />
+        </file>
+    </archive>
+</savegame>
