@@ -18,7 +18,7 @@ use SplFileInfo;
 
 final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $path = $version === null ? null : Configuration::getRomPath('ii', $version);
         $asset = (string) $context->getUrlPath();

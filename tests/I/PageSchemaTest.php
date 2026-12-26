@@ -143,7 +143,7 @@ final class PageSchemaTest extends TestCase {
     }
     
     /** @return list<array{bool,bool}> */
-    public function previews(): array {
+    public static function previews(): array {
         return [[true, true], [true, false], [false, true], [false, false]];
     }
     

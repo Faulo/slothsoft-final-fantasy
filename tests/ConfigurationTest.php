@@ -35,7 +35,7 @@ final class ConfigurationTest extends TestCase {
     }
     
     /** @return list<array{string}> */
-    public function environmentRomPaths(): array {
+    public static function environmentRomPaths(): array {
         return [
             ['/private/Final Fantasy (USA).nes'],
             ['0']
@@ -89,7 +89,7 @@ final class ConfigurationTest extends TestCase {
     }
     
     /** @return list<array{array<string, string>}> */
-    public function invalidZipEntries(): array {
+    public static function invalidZipEntries(): array {
         return [
             [['readme.txt' => 'No ROM']],
             [['one.nes' => 'First', 'two.nes' => 'Second']],

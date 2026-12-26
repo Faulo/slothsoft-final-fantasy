@@ -41,7 +41,12 @@ final class AssetsModuleTest extends AbstractModuleTest {
         return $assets;
     }
     
-    /** @dataProvider assetLinkProvider */
+    /** @return array<array-key, array{string, string}> */
+    public static function moduleLinks(): array {
+        return (new self('testAssetHasValidLink'))->assetLinkProvider();
+    }
+    
+    /** @dataProvider moduleLinks */
     public function testAssetHasValidLink(string $context, string $link): void {
         $rom = Configuration::getRomPath('i');
         if (($rom === null || ! is_readable($rom)) && (str_starts_with($link, '/slothsoft@final-fantasy/i/gfx/map?')

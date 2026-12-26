@@ -199,7 +199,7 @@ final class SaveTest extends TestCase {
     }
     
     /** @return array<string, array{array<array-key, mixed>}> */
-    public function invalidUpdates(): array {
+    public static function invalidUpdates(): array {
         return [
             'non-integer member' => [['hero' => ['weapons' => []]]],
             'non-array groups' => [[0 => null]],
@@ -237,7 +237,7 @@ final class SaveTest extends TestCase {
     }
     
     /** @return list<array{string}> */
-    public function invalidSaves(): array {
+    public static function invalidSaves(): array {
         return [['length'], ['signature'], ['checksum']];
     }
 }

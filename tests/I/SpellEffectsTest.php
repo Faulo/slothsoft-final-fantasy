@@ -19,7 +19,7 @@ final class SpellEffectsTest extends TestCase {
     }
     
     /** @return list<array{int, int, int, int, string}> */
-    public function effects(): array {
+    public static function effects(): array {
         return [
             [1, 10, 16, 2, 'Deals 10-20 Fire damage to one enemy.'],
             [2, 40, 0, 1, 'Only affects undead enemies.'],

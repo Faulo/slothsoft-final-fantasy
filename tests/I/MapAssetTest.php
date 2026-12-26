@@ -54,7 +54,7 @@ final class MapAssetTest extends TestCase {
     }
     
     /** @return list<array{string}> */
-    public function invalidMaps(): array {
+    public static function invalidMaps(): array {
         return [['-1'], ['61'], ['2foo'], ['../2']];
     }
 }

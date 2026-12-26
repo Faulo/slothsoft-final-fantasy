@@ -14,7 +14,7 @@ use Slothsoft\FinalFantasy\VersionParameters;
 
 /** Converts the configured ROM's class graphics to a transparent PNG on demand. */
 final class ClassSpriteBuilder implements ExecutableBuilderStrategyInterface {
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $id = (int) $context->getUrlPath()->getName();
         $fileName = 'class-' . $id . '.png';

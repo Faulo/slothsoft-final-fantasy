@@ -14,7 +14,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 class StylesheetBuilder implements ExecutableBuilderStrategyInterface {
     protected const GAME = 'i';
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         $game = static::GAME;
         $number = strtoupper($game);
         $css = file_get_contents(dirname(__DIR__) . "/assets/$game/css/default.css");

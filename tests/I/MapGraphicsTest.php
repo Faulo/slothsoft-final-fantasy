@@ -22,7 +22,7 @@ final class MapGraphicsTest extends TestCase {
     }
     
     /** @return list<array{string, int}> */
-    public function malformedLayouts(): array {
+    public static function malformedLayouts(): array {
         return [["\xFF", 1], ["\x80", 1], ["\x80\x02", 1], ["\x01", 2], ['', 0], ['', 4097]];
     }
     

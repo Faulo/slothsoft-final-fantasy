@@ -15,7 +15,7 @@ use Slothsoft\FinalFantasy\VersionParameters;
 
 /** Converts the configured ROM's map graphics to an opaque PNG on demand. */
 final class MapBuilder implements ExecutableBuilderStrategyInterface {
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $id = (string) $args->get('map', 'world');
         if ($id !== 'world' && ! preg_match('/^(?:[0-9]|[1-5][0-9]|60)$/D', $id)) {

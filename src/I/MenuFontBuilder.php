@@ -14,7 +14,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 use Slothsoft\FinalFantasy\VersionParameters;
 
 final class MenuFontBuilder implements ExecutableBuilderStrategyInterface {
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $fileName = 'final-fantasy-i.ttf';
         try {

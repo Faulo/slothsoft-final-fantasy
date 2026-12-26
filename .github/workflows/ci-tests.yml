@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ "ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025" ]
-        composer: [ "lowest", "stable" ]
+        composer: [ "lowest", "stable", "farah-v2" ]
         php: [ "8.2", "8.3", "8.4", "8.5" ]
         extensions: [ "ctype, curl, dom, fileinfo, filter, iconv, json, libxml, mbstring, pcre, phar, sockets, tokenizer, xmlwriter, xsl, zip, zlib" ]
     steps:
@@ -34,28 +34,47 @@ jobs:
           key: ${{ matrix.os }}-php-${{ matrix.php }}-composer-${{ matrix.composer }}-${{ hashFiles('composer.json') }}
 
       - name: Install dependencies
-        run: composer update --prefer-${{ matrix.composer }} --no-interaction --no-progress
+        shell: bash
+        run: |
+          options=(--no-interaction --no-progress)
+          if [[ "$COMPOSER_VARIANT" == farah-v2 ]]; then
+            options+=(--with slothsoft/farah:2.0.0-RC1 --with slothsoft/farah-testing:2.0.0-RC1)
+          else
+            options+=("--prefer-$COMPOSER_VARIANT")
+          fi
+          for delay in 10 30 0; do
+            if composer update "${options[@]}" > composer-update.log 2>&1; then
+              cat composer-update.log
+              exit 0
+            fi
+            cat composer-update.log
+            if [[ "$delay" == 0 ]] || ! grep -Eq 'HTTP(/2)? 429|rate limit|curl error (28|56)' composer-update.log; then
+              exit 1
+            fi
+            sleep "$delay"
+          done
         env:
           COMPOSER_ROOT_VERSION: "dev-main"
           COMPOSER_CACHE_DIR: ${{ runner.temp }}/composer-cache
-          COMPOSER_AUTH: "{}"
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+          COMPOSER_VARIANT: ${{ matrix.composer }}
 
       - name: Restore Farah Testing data
         id: farah-testing-data
         uses: actions/cache/restore@v6
         with:
           path: .data/farah-testing
-          key: farah-testing-data-v1-${{ matrix.os }}-${{ runner.arch }}
+          key: farah-testing-data-${{ matrix.composer == 'farah-v2' && 'v2' || 'v1' }}-${{ matrix.os }}-${{ runner.arch }}
 
       - name: Run PHPUnit
-        run: vendor/bin/phpunit --log-junit results-${{ matrix.os }}-${{ matrix.php }}-${{ matrix.composer }}.xml
+        run: php vendor/bin/phpunit --configuration ${{ matrix.composer == 'farah-v2' && 'phpunit.farah-v2.xml' || 'phpunit.xml' }} --log-junit results-${{ matrix.os }}-${{ matrix.php }}-${{ matrix.composer }}.xml
 
       - name: Save Farah Testing data
         if: always() && steps.farah-testing-data.outputs.cache-hit != 'true' && hashFiles('.data/farah-testing/**/*') != ''
         uses: actions/cache/save@v6
         with:
           path: .data/farah-testing
-          key: farah-testing-data-v1-${{ matrix.os }}-${{ runner.arch }}
+          key: farah-testing-data-${{ matrix.composer == 'farah-v2' && 'v2' || 'v1' }}-${{ matrix.os }}-${{ runner.arch }}
 
       - name: Upload Test Results
         if: always()

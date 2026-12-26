@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 use Slothsoft\FinalFantasy\VersionParameters;
 
 final class EnemySpriteBuilder implements ExecutableBuilderStrategyInterface {
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $id = (int) $context->getUrlPath()->getName();
         $fileName = 'enemy-' . $id . '.png';

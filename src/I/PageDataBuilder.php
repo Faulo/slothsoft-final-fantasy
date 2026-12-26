@@ -26,7 +26,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     private const FILE_NAME = 'final-fantasy.xml';
     
     /** @throws DOMException */
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $isEditor = (string) $context->getUrlPath() === '/i/api/editor';
         $document = new DOMDocument('1.0', 'UTF-8');

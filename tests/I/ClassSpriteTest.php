@@ -54,7 +54,7 @@ final class ClassSpriteTest extends TestCase {
     }
     
     /** @return list<array{string}> */
-    public function invalidClasses(): array {
+    public static function invalidClasses(): array {
         return [['-1'], ['12'], ['02'], ['2foo'], ['2/0']];
     }
 }
