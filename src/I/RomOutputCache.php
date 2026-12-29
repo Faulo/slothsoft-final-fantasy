@@ -41,11 +41,7 @@ final readonly class RomOutputCache {
     }
     
     public static function forConfiguredRom(?string $version = null): self {
-        $path = Configuration::getRomPath('i', $version);
-        if ($path === null) {
-            throw new RuntimeException('The Final Fantasy US ROM is not configured or readable.');
-        }
-        return new self($path);
+        return new self(Configuration::requireRomPath('i', $version));
     }
     
     /** @param Closure(string): string $generate Receives the configured ROM path. */

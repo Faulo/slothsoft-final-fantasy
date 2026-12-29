@@ -41,7 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PRG for both games. `I\NesArchiveExtractor` extends it with the US
   name-table check. `XmlElements` and `SaveRepository` moved to
   `Slothsoft\FinalFantasy`, and `Configuration::getFontFamily()` names the menu
-  fonts. The shared `SaveRepository` requires a validator such as
+  fonts. `Configuration::requireRomPath()` returns a configured, readable ROM
+  path or throws `RuntimeException`. The shared `SaveRepository` requires a validator such as
   `Save::validate(...)`. The Final Fantasy I and II namespaces no longer use
   each other's classes.
 

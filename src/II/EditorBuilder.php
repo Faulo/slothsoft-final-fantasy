@@ -24,13 +24,10 @@ use SplFileInfo;
 final class EditorBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $version = VersionParameters::resolve($args) ?? '';
-        $path = $version === '' ? null : Configuration::getRomPath('ii', $version);
+        $requested = VersionParameters::resolve($args);
+        $version = $requested ?? '';
         try {
-            if ($path === null || ! is_file($path) || ! is_readable($path)) {
-                throw new RuntimeException('The Final Fantasy II ROM is not configured or readable.');
-            }
-            $catalog = new Catalog(new SplFileInfo($path), $version);
+            $catalog = new Catalog(new SplFileInfo(Configuration::requireRomPath('ii', $requested)), $version);
             $document = $catalog->toDocument();
         } catch (InvalidArgumentException|RuntimeException) {
             $document = Catalog::createDocument($version);

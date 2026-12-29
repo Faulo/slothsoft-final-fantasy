@@ -35,6 +35,20 @@ final class Configuration {
         return self::$romPaths[self::romKey($title, $version)] ?? null;
     }
     
+    /**
+     * Path of a configured, readable ROM.
+     *
+     * @param ?string $version ROM alias, or null for the unnamed Final Fantasy I ROM.
+     * @throws RuntimeException When no readable ROM is configured for the title and alias.
+     */
+    public static function requireRomPath(string $title, ?string $version = null): string {
+        $path = $version === null && $title !== 'i' ? null : self::getRomPath($title, $version);
+        if ($path === null || ! is_file($path) || ! is_readable($path)) {
+            throw new RuntimeException('The Final Fantasy ' . strtoupper($title) . ' ROM is not configured or readable.');
+        }
+        return $path;
+    }
+    
     /** Select a host-configured alias for requests without a version. */
     public static function setDefaultRomVersion(?string $version, string $title = 'ii'): void {
         self::romKey($title, $version ?? 'default');

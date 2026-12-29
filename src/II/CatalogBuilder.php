@@ -21,7 +21,7 @@ final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
-        $path = $version === null ? null : Configuration::getRomPath('ii', $version);
+        $configured = $version !== null && Configuration::getRomPath('ii', $version) !== null;
         $asset = (string) $context->getUrlPath();
         $glyphId = null;
         $transparent = false;
@@ -42,9 +42,8 @@ final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
             $transparent = $background === '1';
         }
         try {
-            if ($path === null || ! is_file($path) || ! is_readable($path)) {
-                throw new RuntimeException('The Final Fantasy II ROM is not configured or readable.');
-            }
+            $path = Configuration::requireRomPath('ii', $version);
+            assert($version !== null, 'Final Fantasy II ROMs are only configured under an alias.');
             $catalog = new Catalog(new SplFileInfo($path), $version);
             $fileVersion = rawurlencode($version);
             if ($glyphId !== null) {
@@ -71,7 +70,7 @@ final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
             }
             $document = Catalog::createDocument($version ?? '');
             $document->documentElement?->appendChild($document->createElementNS(Catalog::XML_NAMESPACE, 'sf2:unavailable', 'Game data is currently unavailable.'));
-            if ($path !== null) {
+            if ($configured) {
                 error_log('Final Fantasy II: ' . $exception->getMessage());
             }
         }

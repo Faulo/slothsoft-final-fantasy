@@ -37,8 +37,12 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
         if ($version !== null) {
             $root->setAttribute('rom-version', $version);
         }
-        $path = Configuration::getRomPath('i', $version);
-        if ($path === null || ! is_file($path) || ! is_readable($path)) {
+        try {
+            $path = Configuration::requireRomPath('i', $version);
+        } catch (RuntimeException) {
+            $path = null;
+        }
+        if ($path === null) {
             $this->appendText($root, 'unavailable', 'Game data is currently unavailable.');
         } else {
             try {

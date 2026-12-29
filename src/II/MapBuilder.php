@@ -20,18 +20,15 @@ use SplFileInfo;
 final class MapBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $version = VersionParameters::resolve($args) ?? '';
+        $requested = VersionParameters::resolve($args);
+        $version = $requested ?? '';
         $map = $args->get('map', 'world');
         if (! is_string($map) || ($map !== 'world' && (! preg_match('/^(0|[1-9][0-9]{0,2})$/D', $map) || (int) $map > 255))) {
             throw new HttpStatusException('Choose world or a Final Fantasy II map ID from 0 to 255.', 400);
         }
         $graphic = (string) $context->getUrlPath() === '/ii/gfx/map';
         try {
-            $path = $version === '' ? null : Configuration::getRomPath('ii', $version);
-            if ($path === null || ! is_file($path) || ! is_readable($path)) {
-                throw new RuntimeException('The Final Fantasy II ROM is not configured or readable.');
-            }
-            $maps = (new Catalog(new SplFileInfo($path), $version))->maps();
+            $maps = (new Catalog(new SplFileInfo(Configuration::requireRomPath('ii', $requested)), $version))->maps();
             if ($graphic) {
                 return new ExecutableStrategies(new FileWriterResultBuilder(FileInfoFactory::createFromString($maps->png($map)), "map-$map.png"));
             }

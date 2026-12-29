@@ -23,11 +23,7 @@ final class EnemySpriteBuilder implements ExecutableBuilderStrategyInterface {
             throw new HttpStatusException('Choose a Final Fantasy II enemy ID from 0 to 127.', 400);
         }
         try {
-            $path = $version === null ? null : Configuration::getRomPath('ii', $version);
-            if ($path === null || ! is_file($path) || ! is_readable($path)) {
-                throw new RuntimeException('The Final Fantasy II ROM is not configured or readable.');
-            }
-            $sprite = EnemyGraphics::fromFile($path)->getSprite((int) $id);
+            $sprite = EnemyGraphics::fromFile(Configuration::requireRomPath('ii', $version))->getSprite((int) $id);
         } catch (InvalidArgumentException|RuntimeException) {
             throw new HttpStatusException('The enemy sprite is currently unavailable.', 503);
         }

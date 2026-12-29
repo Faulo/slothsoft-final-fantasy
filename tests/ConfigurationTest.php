@@ -5,6 +5,7 @@ namespace Slothsoft\FinalFantasy;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use ZipArchive;
 
 /**
@@ -129,5 +130,28 @@ final class ConfigurationTest extends TestCase {
     public function testRejectsUnsupportedTitleForWrite(): void {
         $this->expectException(InvalidArgumentException::class);
         Configuration::setRomPath('ii', '/private/game.nes');
+    }
+    
+    public function testRequireRomPathReturnsOnlyReadableConfiguredRoms(): void {
+        $rom = Configuration::getRomPath('ii', 'ChaosRush');
+        self::assertNotNull($rom);
+        self::assertSame($rom, Configuration::requireRomPath('ii', 'ChaosRush'));
+        foreach ([['ii', null], ['ii', 'Unknown']] as [$title, $version]) {
+            try {
+                Configuration::requireRomPath($title, $version);
+                self::fail('Expected an unconfigured ROM to be rejected.');
+            } catch (RuntimeException $exception) {
+                self::assertSame('The Final Fantasy II ROM is not configured or readable.', $exception->getMessage());
+            }
+        }
+        Configuration::setRomPath('i', temp_dir(__CLASS__) . '/missing.nes', 'Missing');
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The Final Fantasy I ROM is not configured or readable.');
+        Configuration::requireRomPath('i', 'Missing');
+    }
+    
+    public function testFontFamilyNamesTheTitleAndAlias(): void {
+        self::assertSame('Final Fantasy I', Configuration::getFontFamily('i', null));
+        self::assertSame('Final Fantasy II Chaos Rush', Configuration::getFontFamily('ii', 'Chaos Rush'));
     }
 }
