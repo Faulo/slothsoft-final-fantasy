@@ -7,6 +7,7 @@ use DOMDocument;
 use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Core\DOMHelper;
+use Slothsoft\FinalFantasy\Nes\PrgArchiveExtractor;
 use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
@@ -19,7 +20,7 @@ final readonly class EnemyGraphics {
     
     public static function fromFile(string $path): self {
         $source = new SplFileInfo($path);
-        $extractor = new NesArchiveExtractor();
+        $extractor = new PrgArchiveExtractor();
         $extractor->readPrg($source);
         $dataset = ReadOnlyDataset::fromFile(new SplFileInfo(dirname(__DIR__, 2) . '/assets/ii/savegame/battle-graphics.xml'),
             'game.nes', $source, 'NES', $extractor);

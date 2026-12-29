@@ -10,6 +10,7 @@ use DOMXPath;
 use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\Nes\PrgArchiveExtractor;
 use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\FinalFantasy\Nes\TrueTypeFont;
 use Slothsoft\FinalFantasy\XmlElements;
@@ -51,7 +52,7 @@ final class Catalog {
     private array $binaryFields = [];
     
     public function __construct(SplFileInfo $rom, private readonly string $version) {
-        $extractor = new NesArchiveExtractor();
+        $extractor = new PrgArchiveExtractor();
         $extractor->readPrg($rom);
         $manifest = new SplFileInfo(dirname(__DIR__, 2) . '/assets/ii/savegame/rom.xml');
         $dataset = ReadOnlyDataset::fromFile($manifest, 'game.nes', $rom, 'NES', $extractor);

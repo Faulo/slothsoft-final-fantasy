@@ -6,6 +6,7 @@ namespace Slothsoft\FinalFantasy;
 use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Core\ServerEnvironment;
+use Slothsoft\FinalFantasy\Nes\PrgArchiveExtractor;
 use ZipArchive;
 
 /** Host applications supply private game files; the module ships no game binaries. */
@@ -142,8 +143,7 @@ final class Configuration {
                 throw new InvalidArgumentException('The ROM ZIP must contain exactly one .nes file.');
             }
             $info = $zip->statIndex($entry);
-            // Supported games have 256 KiB PRG, no CHR ROM, and can have a trainer.
-            if ($info === false || $info['size'] > 16 + 512 + 0x40000) {
+            if ($info === false || $info['size'] > PrgArchiveExtractor::MAX_ROM_SIZE) {
                 throw new InvalidArgumentException('The ZIP entry exceeds the supported ROM size.');
             }
             $contents = $zip->getFromIndex($entry);

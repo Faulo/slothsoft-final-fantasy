@@ -37,7 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ExecutableBuilderStrategyInterface` and require its typed asset arguments.
 - Move code shared by both games out of the Final Fantasy I namespace.
   `Slothsoft\FinalFantasy\Nes` holds `TrueTypeFont`, `TileSheet`,
-  `IndexedPng` and `MapRenderer`. `XmlElements` and `SaveRepository` moved to
+  `IndexedPng`, `MapRenderer` and `PrgArchiveExtractor`, which reads the iNES
+  PRG for both games. `I\NesArchiveExtractor` extends it with the US
+  name-table check. `XmlElements` and `SaveRepository` moved to
   `Slothsoft\FinalFantasy`, and `Configuration::getFontFamily()` names the menu
   fonts. The shared `SaveRepository` requires a validator such as
   `Save::validate(...)`. The Final Fantasy I and II namespaces no longer use
