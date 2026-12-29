@@ -68,7 +68,7 @@ final class MenuFontTest extends TestCase {
         $tables = self::readTables($font);
         self::assertSame([1, 0, 896, 256, 1024], array_values(self::unpack('n5', substr($tables['glyf'], 0, 10))));
     }
-
+    
     public function testSelectedUnicodeIconsMapToTheirOriginalTiles(): void {
         $expected = [
             0x1F5E1 => 0xD4, 0x1F528 => 0xD5, 0x1F52A => 0xD6,
@@ -102,7 +102,7 @@ final class MenuFontTest extends TestCase {
         }
         return $tables;
     }
-
+    
     /** @return array<int, int> */
     private static function readCmap12(string $data): array {
         $header = self::unpack('nformat/nreserved/Nlength/Nlanguage/Ncount', $data);
@@ -135,6 +135,33 @@ final class MenuFontTest extends TestCase {
             }
         }
         return $map;
+    }
+    
+    public function testFontIsNamedAfterTheRomAlias(): void {
+        $tiles = str_repeat("\0", 2048);
+        $names = self::readFontNames(MenuFont::toTrueType($tiles));
+        self::assertSame('Final Fantasy I', $names[1]);
+        self::assertSame('FinalFantasyI', $names[6]);
+        $names = self::readFontNames(MenuFont::toTrueType($tiles, 'Test Copy'));
+        self::assertSame('Final Fantasy I Test Copy', $names[1]);
+        self::assertSame('Final Fantasy I Test Copy', $names[4]);
+        self::assertSame('FinalFantasyITestCopy', $names[6]);
+        self::assertSame('Slothsoft-FinalFantasyITestCopy-ROM-1', $names[3]);
+        self::assertSame('Final Fantasy II Chaos Rush', MenuFont::family('II', 'Chaos Rush'));
+    }
+    
+    public function testPostScriptNamesStayValidAndDistinctForAnyAlias(): void {
+        $tiles = str_repeat("\0", 2048);
+        $postScriptNames = [];
+        foreach (['Ünïcode (β)', 'Unicode (b)', 'Unicode', str_repeat('Long alias ', 8)] as $alias) {
+            $names = self::readFontNames(MenuFont::toTrueType($tiles, $alias));
+            self::assertSame('Final Fantasy I ' . $alias, $names[1]);
+            self::assertMatchesRegularExpression('/\A[!-~]{1,63}\z/', $names[6], $alias);
+            self::assertDoesNotMatchRegularExpression('/[\[\](){}<>\/%]/', $names[6], $alias);
+            $postScriptNames[] = $names[6];
+        }
+        self::assertSame('FinalFantasyIUnicode', $postScriptNames[2]);
+        self::assertSame($postScriptNames, array_unique($postScriptNames));
     }
     
     public function testRejectsIncompleteTiles(): void {

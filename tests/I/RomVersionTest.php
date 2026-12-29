@@ -15,6 +15,8 @@ use Slothsoft\FinalFantasy\Configuration;
 
 /** @runTestsInSeparateProcesses */
 final class RomVersionTest extends TestCase {
+    use UnpackHelper;
+    
     public function testAliasesSelectCatalogAndAssetDataInTheSameProcess(): void {
         $original = Configuration::getRomPath('i');
         self::assertNotNull($original);
@@ -47,9 +49,14 @@ final class RomVersionTest extends TestCase {
         
         $originalFont = (string) $this->request('font', ['version' => 'US'])->getBody();
         $variantFont = (string) $this->request('font', ['version' => 'Test Copy'])->getBody();
+        $anotherFont = (string) $this->request('font', ['version' => 'Another alias'])->getBody();
         self::assertStringStartsWith("\0\1\0\0", $variantFont);
-        self::assertNotSame($originalFont, $variantFont);
-        self::assertSame($variantFont, (string) $this->request('font', ['version' => 'Another alias'])->getBody());
+        self::assertNotSame(self::readFontTable($originalFont, 'glyf'), self::readFontTable($variantFont, 'glyf'));
+        self::assertSame(self::readFontTable($variantFont, 'glyf'), self::readFontTable($anotherFont, 'glyf'));
+        self::assertSame('Final Fantasy I US', self::readFontNames($originalFont)[1]);
+        self::assertSame('Final Fantasy I Test Copy', self::readFontNames($variantFont)[1]);
+        self::assertSame('Final Fantasy I Another alias', self::readFontNames($anotherFont)[1]);
+        self::assertSame('Final Fantasy I', self::readFontNames((string) $this->request('font')->getBody())[1]);
         foreach (['gfx/items', 'gfx/cursor', 'gfx/class/0', 'gfx/enemy/0', 'gfx/map'] as $asset) {
             $response = $this->request($asset, ['version' => 'Test Copy', 'map' => '0']);
             self::assertSame(200, $response->getStatusCode(), $asset);
@@ -57,11 +64,13 @@ final class RomVersionTest extends TestCase {
             self::assertSame(503, $this->request($asset, ['version' => 'Unknown', 'map' => '0'])->getStatusCode(), $asset);
         }
         $css = (string) $this->request('css/default')->getBody();
+        self::assertStringContainsString('font-family: "Final Fantasy I Test Copy";', $css);
         self::assertStringContainsString('i/font?version=Test%20Copy', $css);
         self::assertStringContainsString('i/gfx/items?version=Test%20Copy', $css);
         self::assertStringContainsString('i/gfx/cursor?version=Test%20Copy', $css);
         
         Configuration::setDefaultRomVersion('Test Copy', 'i');
+        Module::clearAllCachedAssets();
         self::assertSame($variantFont, (string) $this->request('font')->getBody());
         self::assertSame('NeoDemiforce', Configuration::getDefaultRomVersion());
     }

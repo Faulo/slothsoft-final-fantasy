@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locations, scripted quest item interactions, and base battle effect ranges.
 - Add a Final Fantasy II battery save editor with separate save slots,
   ROM-aware inventory and equipment, and character, weapon and spell progression.
+- Name each Final Fantasy I and II menu font after its ROM alias, matching
+  the family declared in the package stylesheets.
 - List each Final Fantasy II enemy's loot table with item, gil and empty
   drops and their chances out of 100 rolls.
 

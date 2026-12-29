@@ -101,8 +101,9 @@ final class GameData implements EquipmentCatalog {
         return $state;
     }
     
-    public function getMenuFont(): string {
-        return MenuFont::toTrueType($this->readGraphics('//sse:image[@name="menu-font"]'));
+    /** @param ?string $version ROM alias for the font name, or null for the unnamed ROM. */
+    public function getMenuFont(?string $version = null): string {
+        return MenuFont::toTrueType($this->readGraphics('//sse:image[@name="menu-font"]'), $version);
     }
     
     /** Original map IDs 0-60; "world" selects the 256x256 overworld. */

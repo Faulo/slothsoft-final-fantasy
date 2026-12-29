@@ -73,6 +73,16 @@ the alias in dependent URLs and editor forms. With `i/css/default`, place
 font, cursor, and item images. The default editor keeps the legacy save store.
 Other aliases have separate save stores.
 
+Each font is named after its ROM alias, for example `Final Fantasy I US` or
+`Final Fantasy II ChaosRush`. The stylesheets use the same name as the alias's
+`@font-face` family, so fonts from different aliases remain distinct when
+installed or embedded. A request without `version` uses the default alias's
+name. Without a named default, the Final Fantasy I font keeps the name
+`Final Fantasy I`. Aliases of the same ROM have the same glyphs but different
+names. The PostScript name omits spaces. If an alias needs other characters
+removed or is too long, the name is shortened to 63 characters, including a
+hash suffix that keeps it unique.
+
 The catalog XML, PNGs, and font are generated on demand and reused across
 requests from the configured server cache directory. Copying in different ROM
 bytes or changing generation inputs creates a new cache entry. The cache

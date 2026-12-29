@@ -74,7 +74,7 @@ final class Catalog {
     }
     
     public function menuFont(): string {
-        return MenuFont::encode($this->menuTiles(), TextCodec::fontCharacterMap(), "Final Fantasy II $this->version", self::FIRST_MENU_TILE,
+        return MenuFont::encode($this->menuTiles(), TextCodec::fontCharacterMap(), MenuFont::family('II', $this->version), self::FIRST_MENU_TILE,
             colorTiles: array_values(TextCodec::privateFontCharacterMap()));
     }
     

@@ -17,9 +17,12 @@ use Slothsoft\FinalFantasy\VersionParameters;
 final class MenuFontBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
-        $fileName = 'final-fantasy-i.ttf';
+        // The font name contains the alias, so aliases of one ROM need separate cache entries.
+        [$cacheName, $fileName] = $version === null
+            ? ['final-fantasy-i.ttf', 'final-fantasy-i.ttf']
+            : ['final-fantasy-i-' . hash('sha256', $version) . '.ttf', 'final-fantasy-i-' . rawurlencode($version) . '.ttf'];
         try {
-            $file = RomOutputCache::forConfiguredRom($version)->get($fileName, static fn(string $path): string => GameData::fromFile($path)->getMenuFont());
+            $file = RomOutputCache::forConfiguredRom($version)->get($cacheName, static fn(string $path): string => GameData::fromFile($path)->getMenuFont($version));
         } catch (InvalidArgumentException|RuntimeException) {
             throw new HttpStatusException('The menu font is currently unavailable.', 503);
         }

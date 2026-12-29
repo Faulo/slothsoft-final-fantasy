@@ -10,11 +10,24 @@ use InvalidArgumentException;
  */
 final class MenuFont {
     private const EMPTY_MASK = "\0\0\0\0\0\0\0\0";
-
-    public static function toTrueType(string $tiles): string {
-        return self::encode($tiles, TextCodec::getFontCharacterMap(), 'Final Fantasy I');
+    
+    /** PostScript names allow at most 63 printable ASCII characters without delimiters. */
+    private const POSTSCRIPT_NAME_LENGTH = 63;
+    
+    public static function toTrueType(string $tiles, ?string $version = null): string {
+        return self::encode($tiles, TextCodec::getFontCharacterMap(), self::family('I', $version));
     }
-
+    
+    /**
+     * Names a game's menu font after its ROM alias, as in the package stylesheets.
+     *
+     * @param string $game Roman numeral of the game, such as "I" or "II".
+     * @param ?string $version Host-defined ROM alias, or null for the unnamed Final Fantasy I ROM.
+     */
+    public static function family(string $game, ?string $version): string {
+        return $version === null ? "Final Fantasy $game" : "Final Fantasy $game $version";
+    }
+    
     /**
      * @param array<int, int> $characterMap Unicode code points mapped to NES tile IDs.
      * @param bool $includeSecondaryInk Include palette index 1 along with index 3.
@@ -146,7 +159,7 @@ final class MenuFont {
         }
         return ['outline' => self::pad($outline), 'left' => $xmin];
     }
-
+    
     /** @param array<int, int> $map */
     private static function characterMap(array $map, int $tileBeforeFont): string {
         ksort($map);
@@ -177,7 +190,7 @@ final class MenuFont {
     }
     
     private static function names(string $family): string {
-        $postScriptName = str_replace(' ', '', $family);
+        $postScriptName = self::postScriptName($family);
         $names = [1 => $family, 2 => 'Regular', 3 => "Slothsoft-$postScriptName-ROM-1", 4 => $family, 5 => 'Version 1.0', 6 => $postScriptName];
         $records = $strings = '';
         foreach ($names as $id => $name) {
@@ -186,6 +199,17 @@ final class MenuFont {
             $strings .= $encoded;
         }
         return pack('n3', 0, count($names), 6 + 12 * count($names)) . $records . $strings;
+    }
+    
+    private static function postScriptName(string $family): string {
+        $compact = str_replace(' ', '', $family);
+        $name = (string) preg_replace('/[^!-~]|[\[\](){}<>\/%]/', '', $compact);
+        if ($name === $compact && strlen($name) <= self::POSTSCRIPT_NAME_LENGTH) {
+            return $name;
+        }
+        // Keep names unique when an alias uses characters that PostScript names cannot contain.
+        $suffix = '-' . substr(hash('sha256', $family), 0, 8);
+        return substr($name, 0, self::POSTSCRIPT_NAME_LENGTH - strlen($suffix)) . $suffix;
     }
     
     private static function pad(string $data): string {

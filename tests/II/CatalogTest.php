@@ -256,7 +256,15 @@ final class CatalogTest extends TestCase {
         $root->setAttribute('rom-version', 'NeoDemiforce');
         self::assertSame($original->saveXML(), $catalog->saveXML());
         $lookup = new LookupAssetStrategy();
-        foreach (['font', 'gfx/menu', 'gfx/enemy'] as $asset) {
+        $request = new ServerRequest('GET', $base . 'font');
+        $aliasFont = (string) $lookup->process($request->withQueryParams(['version' => 'Demiforce']))->getBody();
+        $originalFont = (string) $lookup->process($request->withQueryParams(['version' => 'NeoDemiforce']))->getBody();
+        self::assertSame('Final Fantasy II Demiforce', self::readFontNames($aliasFont)[1]);
+        self::assertSame('Final Fantasy II NeoDemiforce', self::readFontNames($originalFont)[1]);
+        foreach (['glyf', 'cmap', 'COLR', 'CPAL'] as $table) {
+            self::assertSame(self::readFontTable($originalFont, $table), self::readFontTable($aliasFont, $table), $table);
+        }
+        foreach (['gfx/menu', 'gfx/enemy'] as $asset) {
             $request = new ServerRequest('GET', $base . $asset);
             $alias = $lookup->process($request->withQueryParams(['version' => 'Demiforce']));
             $original = $lookup->process($request->withQueryParams(['version' => 'NeoDemiforce']));
@@ -268,6 +276,7 @@ final class CatalogTest extends TestCase {
         self::assertSame('text/css', explode(';', $stylesheet->getHeaderLine('content-type'))[0]);
         $css = (string) $stylesheet->getBody();
         self::assertStringContainsString('.ff-ui[data-ff-version="Demiforce"]', $css);
+        self::assertStringContainsString('font-family: "Final Fantasy II Demiforce";', $css);
         self::assertStringContainsString('/ii/font?version=Demiforce', $css);
     }
     

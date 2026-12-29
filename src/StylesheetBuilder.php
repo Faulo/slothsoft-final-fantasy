@@ -11,6 +11,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
+use Slothsoft\FinalFantasy\I\MenuFont;
 
 class StylesheetBuilder implements ExecutableBuilderStrategyInterface {
     protected const GAME = 'i';
@@ -24,7 +25,7 @@ class StylesheetBuilder implements ExecutableBuilderStrategyInterface {
         }
         foreach (Configuration::getRomVersions($game) as $version) {
             $selector = addcslashes($version, "\\\"");
-            $family = "Final Fantasy $number " . $selector;
+            $family = addcslashes(MenuFont::family($number, $version), "\\\"");
             $query = rawurlencode($version);
             $css .= "\n" . <<<CSS
                 @font-face {
