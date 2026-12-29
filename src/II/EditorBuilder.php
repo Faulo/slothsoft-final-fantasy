@@ -19,6 +19,7 @@ use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\SaveRepository;
+use Slothsoft\FinalFantasy\XmlElements;
 use SplFileInfo;
 
 final class EditorBuilder implements ExecutableBuilderStrategyInterface {
@@ -36,7 +37,7 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
         }
         $root = $document->documentElement;
         assert($root instanceof DOMElement);
-        $editor = self::append($root, 'editor');
+        $editor = XmlElements::append($root, 'editor');
         try {
             $user = $_GET['user'] ?? $args->get('user', '');
             if (! is_string($user)) {
@@ -50,12 +51,12 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
             );
             $this->process($catalog, $document, $editor, $repository, $user, $args);
         } catch (InvalidArgumentException $exception) {
-            self::append($editor, 'error')->textContent = $exception->getMessage();
+            XmlElements::append($editor, 'error')->textContent = $exception->getMessage();
         } catch (RuntimeException $exception) {
             if ($exception instanceof HttpDownloadAssetException) {
                 throw $exception;
             }
-            self::append($editor, 'error')->textContent = 'The saved game is currently unavailable.';
+            XmlElements::append($editor, 'error')->textContent = 'The saved game is currently unavailable.';
         }
         return self::xml($document);
     }
@@ -97,7 +98,7 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
                 }
             }
         } catch (InvalidArgumentException $exception) {
-            self::append($editor, 'error')->textContent = $exception->getMessage();
+            XmlElements::append($editor, 'error')->textContent = $exception->getMessage();
         }
         if ($save === null) {
             return;
@@ -105,7 +106,7 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
         try {
             $slot = self::slotChoice($selected, $save);
         } catch (InvalidArgumentException $exception) {
-            self::append($editor, 'error')->textContent = $exception->getMessage();
+            XmlElements::append($editor, 'error')->textContent = $exception->getMessage();
             $slot = $save->validSlots()[0];
         }
         self::appendSave($editor, $catalog, $save, $slot, $repository->getModifiedTime($user));
@@ -163,45 +164,30 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
         }
         foreach ($save->validSlots() as $valid) {
             $leader = $save->read($valid)['characters'][0];
-            self::append($editor, 'slot', ['id' => $valid, 'leader' => $catalog->decodeSaveName($leader['name'])]);
+            XmlElements::append($editor, 'slot', ['id' => $valid, 'leader' => $catalog->decodeSaveName($leader['name'])]);
         }
         $data = $save->read($slot);
         $editor->setAttribute('gil', (string) $data['gil']);
         foreach ($data['characters'] as $character) {
-            $node = self::append($editor, 'character', [
+            $node = XmlElements::append($editor, 'character', [
                 'index' => $character['index'], 'id' => $character['id'], 'active' => (int) $character['active'],
                 'name' => $catalog->decodeSaveName($character['name']),
             ]);
-            self::append($node, 'stats', $character['stats']);
+            XmlElements::append($node, 'stats', $character['stats']);
             foreach ($character['equipment'] as $name => $id) {
-                self::append($node, 'equipment', ['slot' => $name, 'id' => $id]);
+                XmlElements::append($node, 'equipment', ['slot' => $name, 'id' => $id]);
             }
             foreach ($character['skills'] as $name => $values) {
-                self::append($node, 'skill', ['name' => $name] + $values);
+                XmlElements::append($node, 'skill', ['name' => $name] + $values);
             }
             foreach ($character['spells'] as $index => $values) {
-                self::append($node, 'spell-slot', ['index' => $index] + $values);
+                XmlElements::append($node, 'spell-slot', ['index' => $index] + $values);
             }
         }
-        $inventory = self::append($editor, 'inventory');
+        $inventory = XmlElements::append($editor, 'inventory');
         foreach ($data['inventory'] as $index => $id) {
-            self::append($inventory, 'slot', ['index' => $index, 'id' => $id]);
+            XmlElements::append($inventory, 'slot', ['index' => $index, 'id' => $id]);
         }
-    }
-    
-    /**
-     * @param array<string, int|string> $attributes
-     * @throws DOMException
-     */
-    private static function append(DOMElement $parent, string $tag, array $attributes = []): DOMElement {
-        $document = $parent->ownerDocument;
-        assert($document instanceof DOMDocument);
-        $node = $document->createElementNS(Catalog::XML_NAMESPACE, 'sf2:' . $tag);
-        foreach ($attributes as $name => $value) {
-            $node->setAttribute($name, (string) $value);
-        }
-        $parent->appendChild($node);
-        return $node;
     }
     
     private static function xml(DOMDocument $document): ExecutableStrategies {

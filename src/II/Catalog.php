@@ -174,20 +174,20 @@ final class Catalog {
         $spellNames = $this->names('spell-names');
         $castNames = array_replace($attackNames, $spellNames);
         $actions = $this->numbers('enemy-attacks');
-        $weapons = self::append($root, 'weapons');
-        $armor = self::append($root, 'armor');
+        $weapons = XmlElements::append($root, 'weapons');
+        $armor = XmlElements::append($root, 'armor');
         foreach ($this->numbers('weapons') as $index => $record) {
             $id = 0x30 + $index;
             $kind = self::WEAPON_TYPES[$record['type']] ?? throw new RuntimeException('The ROM contains an unknown weapon type.');
             $attributes = ['name' => $items[$index], 'id' => $id, 'price' => $prices[$id]];
             if ($kind === 'shield') {
-                $item = self::append($armor, 'shield', $attributes + [
+                $item = XmlElements::append($armor, 'shield', $attributes + [
                         'attack' => $record['attack'], 'accuracy' => $record['accuracy'],
                         'evasion-factor' => $record['evasion-factor'], 'spell-penalty' => $record['spell-penalty'],
                         'resist-mask' => $record['element-mask'],
                     ]);
             } else {
-                $item = self::append($weapons, 'weapon', $attributes + ['kind' => $kind] + $record + self::onHit($record['special-mask']));
+                $item = XmlElements::append($weapons, 'weapon', $attributes + ['kind' => $kind] + $record + self::onHit($record['special-mask']));
             }
             if (isset($actions[$record['cast-id']])) {
                 self::setCast($item, $actions[$record['cast-id']], $castNames, $magic);
@@ -204,7 +204,7 @@ final class Catalog {
                 $id <= 0x8D => 'body',
                 default => 'hands',
             };
-            $piece = self::append($armor, 'piece', [
+            $piece = XmlElements::append($armor, 'piece', [
                     'name' => $items[$id - 0x30], 'id' => $id, 'kind' => $kind, 'price' => $prices[$id],
                     'magic-evasion-bonus' => $record['magic-defense'] - $emptySlotMagicDefense,
                 ] + $record);
@@ -217,11 +217,11 @@ final class Catalog {
             self::appendSources($piece, $sources[$id] ?? []);
         }
         
-        $spells = self::append($root, 'spells');
+        $spells = XmlElements::append($root, 'spells');
         $targetBits = $this->binary('spell-target-bits');
         foreach (array_slice($magic, 0, 40) as $index => $record) {
             $tome = 0x98 + $index;
-            $spell = self::append($spells, 'spell', [
+            $spell = XmlElements::append($spells, 'spell', [
                     'id' => $index + 1, 'name' => $spellNames[$index], 'price' => $prices[$tome],
                     'school' => $index < 20 ? 'black' : 'white',
                     'tome-id' => $tome, 'tome-name' => $items[$tome - 0x30],
@@ -230,8 +230,8 @@ final class Catalog {
             self::setCast($spell, $actions[$tome - 0x77], $castNames, $magic);
             self::appendSources($spell, $sources[$tome] ?? []);
         }
-        $abilities = self::append($root, 'abilities');
-        $enemies = self::append($root, 'enemies');
+        $abilities = XmlElements::append($root, 'abilities');
+        $enemies = XmlElements::append($root, 'enemies');
         $attackIds = $this->appendEnemies($enemies, $enemyNames, $drops, $prices, $this->itemNames());
         foreach ($attackIds as $id) {
             $attack = $actions[$id - 1];
@@ -239,10 +239,10 @@ final class Catalog {
             // Some AI actions invoke a physical hit. Only spell actions have a name
             // in the attack-name table.
             if (! isset($attackNames[$magicId - 1])) {
-                self::append($abilities, 'ability', ['id' => $id, 'name' => 'Attack', 'level' => $attack['level'], 'accuracy' => $attack['accuracy']]);
+                XmlElements::append($abilities, 'ability', ['id' => $id, 'name' => 'Attack', 'level' => $attack['level'], 'accuracy' => $attack['accuracy']]);
                 continue;
             }
-            self::append($abilities, 'ability', [
+            XmlElements::append($abilities, 'ability', [
                     'id' => $id, 'name' => $attackNames[$magicId - 1], 'magic-id' => $magicId, 'level' => $attack['level'],
                     'accuracy' => $attack['accuracy'], 'effect' => $magic[$magicId - 1]['effect'], 'power' => $magic[$magicId - 1]['power'],
                     'target' => match ($attack['target']) {
@@ -255,7 +255,7 @@ final class Catalog {
                     },
                 ] + self::magicProperties($magic[$magicId - 1]) + AbilityEffects::properties($magic[$magicId - 1], $attack['level']));
         }
-        $inventory = self::append($root, 'items');
+        $inventory = XmlElements::append($root, 'items');
         foreach ($this->names('inventory-names') as $index => $name) {
             $id = $index + 1;
             // 0x0F is the unused slot between key items and consumables.
@@ -263,14 +263,14 @@ final class Catalog {
                 continue;
             }
             $key = $id < 0x0F;
-            $item = self::append($inventory, 'item', ['id' => $id, 'name' => $name, 'kind' => $key ? 'key' : 'consumable'] +
+            $item = XmlElements::append($inventory, 'item', ['id' => $id, 'name' => $name, 'kind' => $key ? 'key' : 'consumable'] +
                 ($key ? [] : ['price' => $prices[$id]]) + (self::FIELD_ITEM_EFFECTS[$id - 0x10] ?? []));
             if ($id >= 0x0E) {
                 self::setCast($item, $actions[$id - 0x0E], $castNames, $magic);
             }
             self::appendSources($item, $sources[$id] ?? []);
             foreach ($quest['uses'][$id] ?? [] as $use) {
-                self::append($item, 'use', $use);
+                XmlElements::append($item, 'use', $use);
             }
         }
         return $document;
@@ -431,7 +431,7 @@ final class Catalog {
             if (isset($source['map-id']) && is_int($source['map-id'])) {
                 $source['map-name'] = MapNames::get($source['map-id']);
             }
-            self::append($item, 'source', $source);
+            XmlElements::append($item, 'source', $source);
         }
     }
     
@@ -468,7 +468,7 @@ final class Catalog {
                 $value = $reward >= 0xF0 ? $gil[$reward & 15] : $prices[$reward];
                 $dropValue += $value * $rolls;
             }
-            $enemy = self::append($enemies, 'enemy', [
+            $enemy = XmlElements::append($enemies, 'enemy', [
                     'id' => $id, 'name' => $names[$id], 'rank' => $levels[$id], 'drop-set' => ord($dropSets[$id]),
                     'hp' => $vitals[$record['hp-id']], 'mp' => $vitals[$record['mp-id']],
                     'hits' => $stats[$attack >> 4], 'accuracy' => $stats[16 + ($attack & 15)],
@@ -485,7 +485,7 @@ final class Catalog {
             foreach ($scripts[$record['ai-id']] ?? [] as $move) {
                 if ($move >= 1 && $move <= 135) {
                     $used[$move] = true;
-                    self::append($enemy, 'ability-ref', ['id' => $move]);
+                    XmlElements::append($enemy, 'ability-ref', ['id' => $move]);
                 }
             }
             foreach ($drops[$id] as $reward => $rolls) {
@@ -495,7 +495,7 @@ final class Catalog {
                     $reward === 0 => ['kind' => 'none'],
                     default => ['kind' => 'item', 'item-id' => $reward] + (isset($itemNames[$reward]) ? ['name' => $itemNames[$reward]] : []),
                 };
-                self::append($enemy, 'drop', $drop + ['rolls' => $rolls]);
+                XmlElements::append($enemy, 'drop', $drop + ['rolls' => $rolls]);
             }
         }
         $ids = array_keys($used);
@@ -540,20 +540,5 @@ final class Catalog {
             $name = (string) $this->dataset->evaluate('string(sse:string/@value)', $group);
             yield mb_convert_encoding($name, 'ISO-8859-1', 'UTF-8');
         }
-    }
-    
-    /**
-     * @param array<string, int|float|string> $attributes
-     * @throws DOMException
-     */
-    private static function append(DOMElement $parent, string $tag, array $attributes = []): DOMElement {
-        $document = $parent->ownerDocument;
-        assert($document instanceof DOMDocument);
-        $node = $document->createElementNS(self::XML_NAMESPACE, 'sf2:' . $tag);
-        $parent->appendChild($node);
-        foreach ($attributes as $name => $value) {
-            $node->setAttribute($name, (string) $value);
-        }
-        return $node;
     }
 }

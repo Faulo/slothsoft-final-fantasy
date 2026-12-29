@@ -3,12 +3,14 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FinalFantasy;
 
+use DOMDocument;
 use DOMElement;
+use DOMException;
 use DOMNode;
 use DOMXPath;
 use RuntimeException;
 
-/** Checked element-only queries for the game-data XML contract. */
+/** Checked element-only queries and element construction for the game-data XML contract. */
 final class XmlElements {
     /** @return list<DOMElement> */
     public static function query(DOMXPath $xpath, string $expression, ?DOMNode $context = null): array {
@@ -24,5 +26,23 @@ final class XmlElements {
             $elements[] = $node;
         }
         return $elements;
+    }
+    
+    /**
+     * Appends a child in its parent's namespace and with its parent's prefix.
+     *
+     * @param array<string, int|float|string> $attributes
+     * @throws DOMException
+     */
+    public static function append(DOMElement $parent, string $name, array $attributes = []): DOMElement {
+        $document = $parent->ownerDocument;
+        assert($document instanceof DOMDocument);
+        $prefix = $parent->prefix;
+        $node = $document->createElementNS($parent->namespaceURI, $prefix === '' ? $name : "$prefix:$name");
+        foreach ($attributes as $attribute => $value) {
+            $node->setAttribute($attribute, (string) $value);
+        }
+        $parent->appendChild($node);
+        return $node;
     }
 }

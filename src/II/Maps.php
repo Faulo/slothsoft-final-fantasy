@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use DOMException;
 use Slothsoft\FinalFantasy\Nes\MapRenderer;
+use Slothsoft\FinalFantasy\XmlElements;
 
 /** Renders map backgrounds and exposes the connections and objects on the selected map. */
 final class Maps {
@@ -75,12 +76,12 @@ final class Maps {
         $document = self::createDocument($version, $selected);
         $root = $document->documentElement;
         assert($root instanceof DOMElement);
-        $world = self::append($root, 'map', ['id' => 'world', 'name' => 'World Map', 'width' => 256, 'height' => 256]);
+        $world = XmlElements::append($root, 'map', ['id' => 'world', 'name' => 'World Map', 'width' => 256, 'height' => 256]);
         foreach ($this->worldEntrances() as $entry) {
-            self::append($world, 'connection', $entry);
+            XmlElements::append($world, 'connection', $entry);
         }
         for ($id = 0; $id < 256; $id++) {
-            $map = self::append($root, 'map', ['id' => $id, 'name' => MapNames::get($id), 'width' => 32, 'height' => 32]);
+            $map = XmlElements::append($root, 'map', ['id' => $id, 'name' => MapNames::get($id), 'width' => 32, 'height' => 32]);
             if ((string) $id === $selected) {
                 $this->appendField($map, $id);
             }
@@ -124,7 +125,7 @@ final class Maps {
             $type = ord($flags[$tile * 2]) & 0xF0;
             if ($type === 0x10) {
                 if ($gil) {
-                    self::append($map, 'chest', $location + ['id' => $target, 'gil' => $this->prices[$target]]);
+                    XmlElements::append($map, 'chest', $location + ['id' => $target, 'gil' => $this->prices[$target]]);
                     continue;
                 }
                 $item = ord($treasure[$target]);
@@ -134,15 +135,15 @@ final class Maps {
                     $content['battle-id'] = $battle;
                     $encounters[$battle] = 'set';
                 }
-                self::append($map, 'chest', $location + $content);
+                XmlElements::append($map, 'chest', $location + $content);
             } elseif (in_array($type, [0x20, 0x30, 0x80], true)) {
-                self::append($map, 'connection', $location + [
+                XmlElements::append($map, 'connection', $location + [
                         'kind' => $type === 0x30 ? 'locked-door' : ($type === 0x20 ? 'door' : 'entrance'),
                         'target' => $target, 'target-name' => MapNames::get($target),
                         'target-x' => ord($entries[$target]) & 31, 'target-y' => ord($entries[256 + $target]),
                     ]);
             } elseif ($type === 0xC0) {
-                self::append($map, 'connection', $location + [
+                XmlElements::append($map, 'connection', $location + [
                         'kind' => 'exit', 'target' => 'world', 'target-name' => 'World Map',
                         'target-x' => ord($exits[$target & 31]), 'target-y' => ord($exits[32 + ($target & 31)]),
                     ]);
@@ -157,7 +158,7 @@ final class Maps {
                     default => 'npc',
                 }];
             $name = QuestItems::npcName($npcId);
-            self::append($map, 'npc', $name === null ? $attributes : $attributes + ['name' => $name]);
+            XmlElements::append($map, 'npc', $name === null ? $attributes : $attributes + ['name' => $name]);
         }
         if (ord($read('map-encounter-rates')[$id]) !== 0) {
             $group = ord($read('map-encounter-groups')[$id]);
@@ -177,27 +178,12 @@ final class Maps {
         $formation = substr($read('encounter-formations'), ($battle & 127) * 8, 8);
         $enemies = substr($read('encounter-enemies'), ord($formation[5]) * 4, 4);
         $counts = substr($read('encounter-counts'), ord($formation[6 + ($battle >> 7)]) * 4, 4);
-        $node = self::append($map, 'encounter', ['id' => $battle, 'kind' => $kind]);
+        $node = XmlElements::append($map, 'encounter', ['id' => $battle, 'kind' => $kind]);
         foreach (str_split($counts) as $slot => $count) {
             $enemy = ord($enemies[$slot]);
             if (isset($this->enemyNames[$enemy]) && $count !== "\0") {
-                self::append($node, 'enemy', ['id' => $enemy, 'name' => $this->enemyNames[$enemy], 'min' => ord($count) & 15, 'max' => ord($count) >> 4]);
+                XmlElements::append($node, 'enemy', ['id' => $enemy, 'name' => $this->enemyNames[$enemy], 'min' => ord($count) & 15, 'max' => ord($count) >> 4]);
             }
         }
-    }
-    
-    /**
-     * @param array<string, int|string> $attributes
-     * @throws DOMException
-     */
-    private static function append(DOMElement $parent, string $tag, array $attributes): DOMElement {
-        $document = $parent->ownerDocument;
-        assert($document instanceof DOMDocument);
-        $node = $document->createElementNS(Catalog::XML_NAMESPACE, 'sf2:' . $tag);
-        foreach ($attributes as $name => $value) {
-            $node->setAttribute($name, (string) $value);
-        }
-        $parent->appendChild($node);
-        return $node;
     }
 }
