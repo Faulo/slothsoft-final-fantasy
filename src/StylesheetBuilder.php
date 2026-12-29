@@ -6,6 +6,7 @@ namespace Slothsoft\FinalFantasy;
 use RuntimeException;
 use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
@@ -14,7 +15,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 class StylesheetBuilder implements ExecutableBuilderStrategyInterface {
     protected const GAME = 'i';
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $game = static::GAME;
         $number = strtoupper($game);
         $css = file_get_contents(dirname(__DIR__) . "/assets/$game/css/default.css");

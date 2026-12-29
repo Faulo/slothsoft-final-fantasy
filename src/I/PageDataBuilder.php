@@ -12,6 +12,7 @@ use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
@@ -26,7 +27,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     private const FILE_NAME = 'final-fantasy.xml';
     
     /** @throws DOMException */
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $isEditor = (string) $context->getUrlPath() === '/i/api/editor';
         $document = new DOMDocument('1.0', 'UTF-8');

@@ -8,6 +8,7 @@ use RuntimeException;
 use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
@@ -15,7 +16,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 use Slothsoft\FinalFantasy\Configuration;
 
 final class EnemySpriteBuilder implements ExecutableBuilderStrategyInterface {
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $version = VersionParameters::resolve($args);
         $id = $args->get('id');
         if (! is_string($id) || preg_match('/^(0|[1-9][0-9]{0,2})$/D', $id) !== 1 || (int) $id > 127) {

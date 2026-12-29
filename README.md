@@ -3,8 +3,8 @@
 A Farah module for Final Fantasy game data and save editing. It supports
 Final Fantasy I ROMs using the US NES layout and reference data for
 Final Fantasy II ROMs compatible with the Neo Demiforce and Chaos Rush data
-layout. Requires PHP 8.2 or later and
-`slothsoft/savegame` 1.7 or later.
+layout. Requires PHP 8.2 or later, `slothsoft/farah` 2.0.0-RC2 or later
+and `slothsoft/savegame` 1.7 or later. Farah 1.x is not supported.
 
 ## Installation and private ROM configuration
 

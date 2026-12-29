@@ -30,7 +30,6 @@ composer.phar export-ignore
 /tests/ export-ignore
 /test-files/ export-ignore
 /phpunit.xml export-ignore
-/phpunit.farah-v2.xml export-ignore
 /jsconfig.json export-ignore
 /catalog.xml export-ignore
 /enter-cmd.bat export-ignore

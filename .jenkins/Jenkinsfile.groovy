@@ -16,13 +16,9 @@ def report(def body) {
 
 def runComposerTest(def version, def variant) {
 	unstable {
-        def dependencyOptions = variant == 'farah-v2'
-            ? '--with slothsoft/farah:2.0.0-RC1 --with slothsoft/farah-testing:2.0.0-RC1'
-            : "--prefer-${variant}"
-        exec "composer update --no-interaction --no-progress ${dependencyOptions}"
+        exec "composer update --no-interaction --no-progress --prefer-${variant}"
 
-        def configuration = variant == 'farah-v2' ? 'phpunit.farah-v2.xml' : 'phpunit.xml'
-        exec "php vendor/bin/phpunit --configuration ${configuration} --log-junit .reports/${version}-${variant}.xml"
+        exec "php vendor/bin/phpunit --log-junit .reports/${version}-${variant}.xml"
 	}
 }
 
@@ -68,7 +64,7 @@ pipeline {
 				script {
 					def platforms = [ 'linux', 'windows' ]
 					def versions = [ "8.2", "8.3", "8.4", "8.5" ]
-				def variants = [ 'lowest', 'stable', 'farah-v2' ]
+					def variants = [ 'lowest', 'stable' ]
 
 					def branches = [:]
 

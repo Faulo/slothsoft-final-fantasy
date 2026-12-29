@@ -25,7 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locations, scripted quest item interactions, and base battle effect ranges.
 - Add a Final Fantasy II battery save editor with separate save slots,
   ROM-aware inventory and equipment, and character, weapon and spell progression.
-- Support the Farah and Farah Testing 2.0 release candidates alongside v1.
+
+### Changed
+
+- Require Farah and Farah Testing 2.0.0-RC2 or later. Farah 1.x and
+  2.0.0-RC1 are no longer supported. Asset builders implement Farah 2's
+  `ExecutableBuilderStrategyInterface` and require its typed asset arguments.
 
 ### Fixed
 

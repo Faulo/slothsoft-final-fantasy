@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ "ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025" ]
-        composer: [ "lowest", "stable", "farah-v2" ]
+        composer: [ "lowest", "stable" ]
         php: [ "8.2", "8.3", "8.4", "8.5" ]
         extensions: [ "ctype, curl, dom, fileinfo, filter, iconv, json, libxml, mbstring, pcre, phar, sockets, tokenizer, xmlwriter, xsl, zip, zlib" ]
     steps:
@@ -36,12 +36,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          options=(--no-interaction --no-progress)
-          if [[ "$COMPOSER_VARIANT" == farah-v2 ]]; then
-            options+=(--with slothsoft/farah:2.0.0-RC1 --with slothsoft/farah-testing:2.0.0-RC1)
-          else
-            options+=("--prefer-$COMPOSER_VARIANT")
-          fi
+          options=(--no-interaction --no-progress "--prefer-$COMPOSER_VARIANT")
           for delay in 10 30 0; do
             if composer update "${options[@]}" > composer-update.log 2>&1; then
               cat composer-update.log
@@ -64,17 +59,17 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .data/farah-testing
-          key: farah-testing-data-${{ matrix.composer == 'farah-v2' && 'v2' || 'v1' }}-${{ matrix.os }}-${{ runner.arch }}
+          key: farah-testing-data-v2-${{ matrix.os }}-${{ runner.arch }}
 
       - name: Run PHPUnit
-        run: php vendor/bin/phpunit --configuration ${{ matrix.composer == 'farah-v2' && 'phpunit.farah-v2.xml' || 'phpunit.xml' }} --log-junit results-${{ matrix.os }}-${{ matrix.php }}-${{ matrix.composer }}.xml
+        run: php vendor/bin/phpunit --log-junit results-${{ matrix.os }}-${{ matrix.php }}-${{ matrix.composer }}.xml
 
       - name: Save Farah Testing data
         if: always() && steps.farah-testing-data.outputs.cache-hit != 'true' && hashFiles('.data/farah-testing/**/*') != ''
         uses: actions/cache/save@v6
         with:
           path: .data/farah-testing
-          key: farah-testing-data-${{ matrix.composer == 'farah-v2' && 'v2' || 'v1' }}-${{ matrix.os }}-${{ runner.arch }}
+          key: farah-testing-data-v2-${{ matrix.os }}-${{ runner.arch }}
 
       - name: Upload Test Results
         if: always()
