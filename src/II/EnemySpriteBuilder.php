@@ -5,7 +5,6 @@ namespace Slothsoft\FinalFantasy\II;
 
 use InvalidArgumentException;
 use RuntimeException;
-use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
@@ -13,7 +12,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
-use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\RomOutputCache;
 
 final class EnemySpriteBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
@@ -23,10 +22,11 @@ final class EnemySpriteBuilder implements ExecutableBuilderStrategyInterface {
             throw new HttpStatusException('Choose a Final Fantasy II enemy ID from 0 to 127.', 400);
         }
         try {
-            $sprite = EnemyGraphics::fromFile(Configuration::requireRomPath('ii', $version))->getSprite((int) $id);
+            $file = RomOutputCache::forConfiguredRom('ii', $version)
+                ->get("enemy-$id.png", static fn(string $rom): string => EnemyGraphics::fromFile($rom)->getSprite((int) $id));
         } catch (InvalidArgumentException|RuntimeException) {
             throw new HttpStatusException('The enemy sprite is currently unavailable.', 503);
         }
-        return new ExecutableStrategies(new FileWriterResultBuilder(FileInfoFactory::createFromString($sprite), "enemy-$id.png"));
+        return new ExecutableStrategies(new FileWriterResultBuilder($file, "enemy-$id.png"));
     }
 }

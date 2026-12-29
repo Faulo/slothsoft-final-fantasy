@@ -1,7 +1,7 @@
 <?php
 declare(strict_types = 1);
 
-namespace Slothsoft\FinalFantasy\I;
+namespace Slothsoft\FinalFantasy;
 
 use DOMDocument;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -14,7 +14,8 @@ use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
-use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\I\GameData;
+use Slothsoft\FinalFantasy\I\NesArchiveExtractor;
 
 /** @runTestsInSeparateProcesses */
 final class RomOutputCacheTest extends TestCase {
@@ -34,11 +35,36 @@ final class RomOutputCacheTest extends TestCase {
         FileSystem::removeDir($this->cacheDirectory);
     }
     
-    public function testWarmRequestsUseFinishedFilesAndKeepHttpValidators(): void {
-        $catalog = $this->request('/i/api/data');
-        $map = $this->request('/i/gfx/map');
-        $enemy = $this->request('/i/gfx/enemy/51');
-        $font = $this->request('/i/font');
+    /** @return iterable<string, array{list<array{string, array<string, string>, string}>}> */
+    public static function cachedAssets(): iterable {
+        yield 'Final Fantasy I' => [[
+            ['/i/api/data', [], 'application/xml'],
+            ['/i/gfx/map', ['map' => 'world'], 'image/png'],
+            ['/i/gfx/enemy/51', [], 'image/png'],
+            ['/i/font', [], 'font/ttf'],
+        ]];
+        $version = ['version' => 'ChaosRush'];
+        yield 'Final Fantasy II' => [[
+            ['/ii/api/data', $version, 'application/xml'],
+            ['/ii/api/maps', $version + ['map' => '80'], 'application/xml'],
+            ['/ii/gfx/map', $version + ['map' => '80'], 'image/png'],
+            ['/ii/gfx/enemy', $version + ['id' => '0'], 'image/png'],
+            ['/ii/gfx/menu', $version + ['id' => '0x6E', 'transparent' => '1'], 'image/png'],
+            ['/ii/gfx/menu-tiles', $version, 'image/png'],
+            ['/ii/gfx/item-icon-masks', $version, 'image/png'],
+            ['/ii/font', $version, 'font/ttf'],
+        ]];
+    }
+    
+    /**
+     * @dataProvider cachedAssets
+     * @param list<array{string, array<string, string>, string}> $assets
+     */
+    public function testWarmRequestsUseFinishedFilesAndKeepHttpValidators(array $assets): void {
+        $cold = [];
+        foreach ($assets as [$path, $query]) {
+            $cold[] = $this->request($path, $query);
+        }
         
         // With Savegame's cache unavailable, a builder that tries to regenerate will fail.
         $datasetDirectory = $this->cacheDirectory . '/slothsoft/savegame';
@@ -46,25 +72,20 @@ final class RomOutputCacheTest extends TestCase {
         FileSystem::removeDir($datasetDirectory);
         self::assertSame(0, file_put_contents($datasetDirectory, ''));
         
-        $assets = [
-            ['/i/api/data', [], $catalog, 'application/xml'],
-            ['/i/gfx/map', ['map' => 'world'], $map, 'image/png'],
-            ['/i/gfx/enemy/51', [], $enemy, 'image/png'],
-            ['/i/font', [], $font, 'font/ttf']
-        ];
-        foreach ($assets as [$path, $query, $cold, $mime]) {
+        foreach ($assets as $index => [$path, $query, $mime]) {
             $warm = $this->request($path, $query);
-            self::assertSame(200, $cold->getStatusCode());
-            self::assertSame(200, $warm->getStatusCode());
-            self::assertSame($mime, explode(';', $warm->getHeaderLine('Content-Type'))[0]);
-            self::assertSame((string) $cold->getBody(), (string) $warm->getBody());
-            self::assertSame($cold->getHeaderLine('Content-Disposition'), $warm->getHeaderLine('Content-Disposition'));
-            $etag = $cold->getHeaderLine('ETag');
-            self::assertNotSame('', $etag);
-            self::assertSame($etag, $warm->getHeaderLine('ETag'));
+            self::assertSame(200, $cold[$index]->getStatusCode(), $path);
+            self::assertSame(200, $warm->getStatusCode(), $path);
+            self::assertSame($mime, explode(';', $warm->getHeaderLine('Content-Type'))[0], $path);
+            self::assertSame((string) $cold[$index]->getBody(), (string) $warm->getBody(), $path);
+            self::assertStringNotContainsString('unavailable', substr((string) $warm->getBody(), 0, 400), $path);
+            self::assertSame($cold[$index]->getHeaderLine('Content-Disposition'), $warm->getHeaderLine('Content-Disposition'), $path);
+            $etag = $cold[$index]->getHeaderLine('ETag');
+            self::assertNotSame('', $etag, $path);
+            self::assertSame($etag, $warm->getHeaderLine('ETag'), $path);
             $conditional = $this->request($path, $query, $etag);
-            self::assertSame(304, $conditional->getStatusCode());
-            self::assertSame('', (string) $conditional->getBody());
+            self::assertSame(304, $conditional->getStatusCode(), $path);
+            self::assertSame('', (string) $conditional->getBody(), $path);
         }
     }
     
@@ -104,7 +125,7 @@ final class RomOutputCacheTest extends TestCase {
     }
     
     public function testFailedGenerationAndEvictionCanBeRetried(): void {
-        $cache = new RomOutputCache($this->getRomPath());
+        $cache = new RomOutputCache('i', $this->getRomPath());
         $generate = static fn(): string => 'finished';
         try {
             $cache->get('test.png', static fn(): string => throw new RuntimeException('Generation failed.'));
@@ -125,7 +146,7 @@ final class RomOutputCacheTest extends TestCase {
             require $argv[1];
             [$directory, $romPath] = array_slice($argv, 2);
             \Slothsoft\Core\ServerEnvironment::setCacheDirectory($directory);
-            $cache = new \Slothsoft\FinalFantasy\I\RomOutputCache($romPath);
+            $cache = new \Slothsoft\FinalFantasy\RomOutputCache('i', $romPath);
             $file = $cache->get('test.png', static function () use ($directory): string {
                 file_put_contents($directory . '/generation-count', '1', FILE_APPEND | LOCK_EX);
                 usleep(300000);
@@ -133,7 +154,7 @@ final class RomOutputCacheTest extends TestCase {
             });
             echo $file->toString();
             PHP;
-        $command = [PHP_BINARY, '-r', $worker, '--', dirname(__DIR__, 2) . '/vendor/autoload.php', $this->cacheDirectory, $this->getRomPath()];
+        $command = [PHP_BINARY, '-r', $worker, '--', dirname(__DIR__) . '/vendor/autoload.php', $this->cacheDirectory, $this->getRomPath()];
         $processes = [];
         try {
             foreach ([0, 1] as $index) {

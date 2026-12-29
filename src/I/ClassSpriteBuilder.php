@@ -11,6 +11,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
+use Slothsoft\FinalFantasy\RomOutputCache;
 use Slothsoft\FinalFantasy\VersionParameters;
 
 /** Converts the configured ROM's class graphics to a transparent PNG on demand. */
@@ -20,7 +21,7 @@ final class ClassSpriteBuilder implements ExecutableBuilderStrategyInterface {
         $id = (int) $context->getUrlPath()->getName();
         $fileName = 'class-' . $id . '.png';
         try {
-            $file = RomOutputCache::forConfiguredRom($version)->get($fileName, static fn(string $path): string => GameData::fromFile($path)->getClassSprite($id));
+            $file = RomOutputCache::forConfiguredRom('i', $version)->get($fileName, static fn(string $path): string => GameData::fromFile($path)->getClassSprite($id));
         } catch (Exception) {
             throw new HttpStatusException('Class graphics are currently unavailable.', 503);
         }

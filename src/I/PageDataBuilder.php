@@ -18,6 +18,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\RomOutputCache;
 use Slothsoft\FinalFantasy\SaveRepository;
 use Slothsoft\FinalFantasy\VersionParameters;
 
@@ -46,7 +47,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
             $this->appendText($root, 'unavailable', 'Game data is currently unavailable.');
         } else {
             try {
-                $file = (new RomOutputCache($path))->get(self::FILE_NAME, static function (string $romPath): string {
+                $file = (new RomOutputCache('i', $path))->get(self::FILE_NAME, static function (string $romPath): string {
                     $xml = GameData::fromFile($romPath)->toDocument()->saveXML();
                     if ($xml === false) {
                         throw new RuntimeException('Could not serialize the game catalog.');

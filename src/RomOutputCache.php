@@ -1,52 +1,55 @@
 <?php
 declare(strict_types = 1);
 
-namespace Slothsoft\FinalFantasy\I;
+namespace Slothsoft\FinalFantasy;
 
 use Closure;
+use InvalidArgumentException;
 use Composer\InstalledVersions;
 use RuntimeException;
 use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Core\ServerEnvironment;
-use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\Nes\PrgArchiveExtractor;
 
 /**
- * Finished, immutable files derived from the configured ROM.
+ * Finished, immutable files derived from a configured ROM, separately for each title.
  *
  * @internal
  */
 final readonly class RomOutputCache {
     private const FORMAT_VERSION = 1;
-    private const GENERATOR_INPUTS = [
-        'assets/i/savegame/rom.xml', 'assets/i/savegame/battle-graphics.xml', 'assets/i/xsl/data.xsl',
-        'src/I/Catalog.php', 'src/I/EnemyGraphics.php', 'src/I/GameData.php', 'src/I/ItemSources.php',
-        'src/I/MapGraphics.php', 'src/I/MenuFont.php', 'src/I/NesArchiveExtractor.php', 'src/I/NesSpriteSheet.php',
-        'src/I/SpellEffects.php', 'src/I/TextCodec.php', 'src/Configuration.php', 'src/Nes/IndexedPng.php', 'src/Nes/PrgArchiveExtractor.php',
-        'src/Nes/MapRenderer.php', 'src/Nes/TileSheet.php', 'src/Nes/TrueTypeFont.php', 'src/XmlElements.php'
-    ];
+    /**
+     * Package files that can shape a title's output, relative to the package root.
+     * %s is replaced by the title's directory names, for example I and i.
+     */
+    private const GENERATOR_INPUTS = ['src/*.php', 'src/Nes/*.php', 'src/%1$s/*.php', 'assets/%2$s/savegame/*.xml', 'assets/%2$s/xsl/*.xsl'];
     
     private string $bytes;
     
     private string $romHash;
     
-    public function __construct(private string $romPath) {
+    /** @param string $title "i" or "ii". */
+    public function __construct(private string $title, private string $romPath) {
+        if ($title !== 'i' && $title !== 'ii') {
+            throw new InvalidArgumentException('Unsupported Final Fantasy title.');
+        }
         clearstatcache(true, $romPath);
-        $bytes = is_file($romPath) ? @file_get_contents($romPath, false, null, 0, NesArchiveExtractor::MAX_ROM_SIZE + 1) : false;
+        $bytes = is_file($romPath) ? @file_get_contents($romPath, false, null, 0, PrgArchiveExtractor::MAX_ROM_SIZE + 1) : false;
         if ($bytes === false) {
-            throw new RuntimeException('The Final Fantasy US ROM is not configured or readable.');
+            throw new RuntimeException('The Final Fantasy ' . strtoupper($title) . ' ROM is not configured or readable.');
         }
         $this->bytes = $bytes;
         $this->romHash = hash('sha256', $bytes);
     }
     
-    public static function forConfiguredRom(?string $version = null): self {
-        return new self(Configuration::requireRomPath('i', $version));
+    public static function forConfiguredRom(string $title, ?string $version = null): self {
+        return new self($title, Configuration::requireRomPath($title, $version));
     }
     
     /** @param Closure(string): string $generate Receives the configured ROM path. */
     public function get(string $fileName, Closure $generate): FileInfo {
-        $directory = ServerEnvironment::getCacheDirectory() . '/slothsoft/final-fantasy/i/outputs-v' . self::FORMAT_VERSION . '/' . $this->getFingerprint();
+        $directory = ServerEnvironment::getCacheDirectory() . '/slothsoft/final-fantasy/' . $this->title . '/outputs-v' . self::FORMAT_VERSION . '/' . $this->getFingerprint();
         $target = $directory . '/' . $fileName;
         if (self::isPublished($target)) {
             return FileInfoFactory::createFromPath($target);
@@ -64,7 +67,7 @@ final readonly class RomOutputCache {
             }
             if (! self::isPublished($target)) {
                 // A hit already proves these exact source bytes passed ROM validation.
-                NesArchiveExtractor::extractPrg($this->bytes);
+                PrgArchiveExtractor::extractPrg($this->bytes);
                 $contents = $generate($this->romPath);
                 if (@hash_file('sha256', $this->romPath) !== $this->romHash) {
                     throw new RuntimeException('The Final Fantasy ROM changed during generation.');
@@ -87,13 +90,20 @@ final readonly class RomOutputCache {
             LIBXSLT_DOTTED_VERSION,
             ZLIB_VERSION
         ]));
-        $root = dirname(__DIR__, 2);
-        foreach (self::GENERATOR_INPUTS as $input) {
-            $digest = @hash_file('sha256', $root . '/' . $input);
-            if ($digest === false) {
-                throw new RuntimeException('Could not read the ROM output cache dependencies.');
+        $root = dirname(__DIR__);
+        foreach (self::GENERATOR_INPUTS as $pattern) {
+            $inputs = glob($root . '/' . sprintf($pattern, strtoupper($this->title), $this->title));
+            if ($inputs === false) {
+                throw new RuntimeException('Could not list the ROM output cache dependencies.');
             }
-            hash_update($hash, $digest);
+            sort($inputs);
+            foreach ($inputs as $input) {
+                $digest = @hash_file('sha256', $input);
+                if ($digest === false) {
+                    throw new RuntimeException('Could not read the ROM output cache dependencies.');
+                }
+                hash_update($hash, substr($input, strlen($root)) . "\0" . $digest);
+            }
         }
         return hash_final($hash);
     }

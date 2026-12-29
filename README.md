@@ -114,6 +114,11 @@ selected alias. The catalog reports unavailable data when the selected ROM
 cannot be loaded. Compatible ROMs use the same PRG-relative table layout and
 shared menu character assignments as the two test fixtures.
 
+The catalog, atlas, font and PNGs are cached like the Final Fantasy I assets,
+in a separate `ii` directory under the server cache. Aliases of the same ROM
+share their graphics, but each alias has its own catalog, atlas and font.
+The battery editor reads the ROM on each request.
+
 The shared `ii/savegame/rom` specification reads equipment, consumables, key
 items, spells, enemy stats, and battle actions. Enemy ability IDs identify
 individual action records, so different uses of the same spell can have their

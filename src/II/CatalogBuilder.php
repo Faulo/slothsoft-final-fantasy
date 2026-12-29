@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FinalFantasy\II;
 
+use DOMDocument;
 use DOMException;
 use InvalidArgumentException;
 use RuntimeException;
@@ -15,6 +16,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\RomOutputCache;
 use SplFileInfo;
 
 final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
@@ -42,27 +44,35 @@ final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
             $transparent = $background === '1';
         }
         try {
-            $path = Configuration::requireRomPath('ii', $version);
+            $cache = RomOutputCache::forConfiguredRom('ii', $version);
             assert($version !== null, 'Final Fantasy II ROMs are only configured under an alias.');
-            $catalog = new Catalog(new SplFileInfo($path), $version);
+            $catalog = static fn(string $rom): Catalog => new Catalog(new SplFileInfo($rom), $version);
             $fileVersion = rawurlencode($version);
+            // The catalog and font contain the alias. The graphics depend only on the ROM.
+            $alias = hash('sha256', $version);
             if ($glyphId !== null) {
-                $file = FileInfoFactory::createFromString($catalog->menuGlyph($glyphId, $transparent));
-                return new ExecutableStrategies(new FileWriterResultBuilder($file, "menu-$fileVersion-$glyphId.png"));
+                $glyph = $glyphId;
+                $cacheName = "menu-$glyph-" . ($transparent ? 'transparent' : 'opaque') . '.png';
+                $fileName = "menu-$fileVersion-$glyph.png";
+                $generate = static fn(string $rom): string => $catalog($rom)->menuGlyph($glyph, $transparent);
+            } elseif ($asset === '/ii/font') {
+                $cacheName = "font-$alias.ttf";
+                $fileName = "final-fantasy-ii-$fileVersion.ttf";
+                $generate = static fn(string $rom): string => $catalog($rom)->menuFont();
+            } elseif ($asset === '/ii/gfx/item-icon-masks') {
+                $cacheName = 'item-icon-masks.png';
+                $fileName = "item-icon-masks-$fileVersion.png";
+                $generate = static fn(string $rom): string => $catalog($rom)->itemIconMasks();
+            } elseif ($asset === '/ii/gfx/menu-tiles') {
+                $cacheName = 'menu-tiles.png';
+                $fileName = "menu-tiles-$fileVersion.png";
+                $generate = static fn(string $rom): string => $catalog($rom)->menuTileSheet();
+            } else {
+                $cacheName = "catalog-$alias.xml";
+                $fileName = 'final-fantasy-ii.xml';
+                $generate = static fn(string $rom): string => self::serialize($catalog($rom)->toDocument());
             }
-            if ($asset === '/ii/font') {
-                $file = FileInfoFactory::createFromString($catalog->menuFont());
-                return new ExecutableStrategies(new FileWriterResultBuilder($file, "final-fantasy-ii-$fileVersion.ttf"));
-            }
-            if ($asset === '/ii/gfx/item-icon-masks') {
-                $file = FileInfoFactory::createFromString($catalog->itemIconMasks());
-                return new ExecutableStrategies(new FileWriterResultBuilder($file, "item-icon-masks-$fileVersion.png"));
-            }
-            if ($asset === '/ii/gfx/menu-tiles') {
-                $file = FileInfoFactory::createFromString($catalog->menuTileSheet());
-                return new ExecutableStrategies(new FileWriterResultBuilder($file, "menu-tiles-$fileVersion.png"));
-            }
-            $document = $catalog->toDocument();
+            return new ExecutableStrategies(new FileWriterResultBuilder($cache->get($cacheName, $generate), $fileName));
         } catch (InvalidArgumentException|RuntimeException $exception) {
             if ($asset !== '/ii/api/data') {
                 $message = $asset === '/ii/font' ? 'The menu font is currently unavailable.' : 'The menu graphics are currently unavailable.';
@@ -75,5 +85,14 @@ final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
             }
         }
         return new ExecutableStrategies(new FileWriterResultBuilder(FileInfoFactory::createFromDocument($document), 'final-fantasy-ii.xml'));
+    }
+    
+    /** @throws RuntimeException */
+    public static function serialize(DOMDocument $document): string {
+        $xml = $document->saveXML();
+        if ($xml === false) {
+            throw new RuntimeException('Could not serialize the Final Fantasy II document.');
+        }
+        return $xml;
     }
 }

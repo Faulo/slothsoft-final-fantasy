@@ -39,12 +39,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Slothsoft\FinalFantasy\Nes` holds `TrueTypeFont`, `TileSheet`,
   `IndexedPng`, `MapRenderer` and `PrgArchiveExtractor`, which reads the iNES
   PRG for both games. `I\NesArchiveExtractor` extends it with the US
-  name-table check. `XmlElements`, which now also appends namespaced
-  elements, and `SaveRepository` moved to `Slothsoft\FinalFantasy`, and `Configuration::getFontFamily()` names the menu
-  fonts. `Configuration::requireRomPath()` returns a configured, readable ROM
-  path or throws `RuntimeException`. The shared `SaveRepository` requires a validator such as
-  `Save::validate(...)`. The Final Fantasy I and II namespaces no longer use
-  each other's classes.
+  name-table check. `XmlElements`, which can now also append namespaced
+  elements, and `SaveRepository` moved to `Slothsoft\FinalFantasy`.
+  The shared `SaveRepository` requires a validator such as
+  `Save::validate(...)`. `Configuration::getFontFamily()` names the menu fonts,
+  and `Configuration::requireRomPath()` returns a configured, readable ROM path
+  or throws `RuntimeException`. The Final Fantasy I and II namespaces no longer
+  use each other's classes.
+- Cache the Final Fantasy II catalog, atlas, font and graphics like the
+  Final Fantasy I assets. A cache entry now changes with any package source
+  file or game manifest that can affect it.
 
 ### Deprecated
 

@@ -14,7 +14,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
-use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\RomOutputCache;
 use SplFileInfo;
 
 final class MapBuilder implements ExecutableBuilderStrategyInterface {
@@ -28,12 +28,17 @@ final class MapBuilder implements ExecutableBuilderStrategyInterface {
         }
         $graphic = (string) $context->getUrlPath() === '/ii/gfx/map';
         try {
-            $maps = (new Catalog(new SplFileInfo(Configuration::requireRomPath('ii', $requested)), $version))->maps();
+            $cache = RomOutputCache::forConfiguredRom('ii', $requested);
+            $maps = static fn(string $rom): Maps => (new Catalog(new SplFileInfo($rom), $version))->maps();
             if ($graphic) {
-                return new ExecutableStrategies(new FileWriterResultBuilder(FileInfoFactory::createFromString($maps->png($map)), "map-$map.png"));
+                $file = $cache->get("map-$map.png", static fn(string $rom): string => $maps($rom)->png($map));
+                return new ExecutableStrategies(new FileWriterResultBuilder($file, "map-$map.png"));
             }
-            $document = $maps->toDocument($version, $map);
-        } catch (InvalidArgumentException|RuntimeException $exception) {
+            // The atlas contains the alias.
+            $file = $cache->get('maps-' . hash('sha256', $version) . "-$map.xml",
+                static fn(string $rom): string => CatalogBuilder::serialize($maps($rom)->toDocument($version, $map)));
+            return new ExecutableStrategies(new FileWriterResultBuilder($file, 'final-fantasy-ii-maps.xml'));
+        } catch (InvalidArgumentException|RuntimeException) {
             if ($graphic) {
                 throw new HttpStatusException('The map graphics are currently unavailable.', 503);
             }
