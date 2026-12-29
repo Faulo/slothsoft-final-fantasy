@@ -7,7 +7,7 @@ use Closure;
 use DOMDocument;
 use DOMElement;
 use DOMException;
-use Slothsoft\FinalFantasy\I\MapGraphics;
+use Slothsoft\FinalFantasy\Nes\MapRenderer;
 
 /** Renders map backgrounds and exposes the connections and objects on the selected map. */
 final class Maps {
@@ -26,7 +26,7 @@ final class Maps {
     public function png(string $map): string {
         $read = $this->read;
         if ($map === 'world') {
-            return MapGraphics::world($read('world-layout'), $read('world-tiles'), $read('world-quadrants'), $read('world-attributes'), $read('world-palette'));
+            return MapRenderer::world($read('world-layout'), $read('world-tiles'), $read('world-quadrants'), $read('world-attributes'), $read('world-palette'));
         }
         $id = (int) $map;
         $properties = $this->layouts->properties($id);
@@ -56,7 +56,7 @@ final class Maps {
             $palette .= $backdrop . $colors[$color] . $colors[$color + 128] . $colors[$color + 256];
         }
         $palette .= $backdrop . "\x00\x02\x30";
-        return MapGraphics::render($this->layouts->field($id)['tiles'], 32, $tiles, $quadrants, $attributes, $palette);
+        return MapRenderer::render($this->layouts->field($id)['tiles'], 32, $tiles, $quadrants, $attributes, $palette);
     }
     
     /** @throws DOMException */
@@ -93,7 +93,7 @@ final class Maps {
         $read = $this->read;
         $properties = $read('world-tile-properties');
         $destinations = $read('world-entrances');
-        $layout = MapGraphics::worldLayout($read('world-layout'));
+        $layout = MapRenderer::worldLayout($read('world-layout'));
         $entrances = [];
         for ($i = 0; $i < 65536; $i++) {
             $tile = ord($layout[$i]) * 2;

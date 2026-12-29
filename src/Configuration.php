@@ -44,6 +44,17 @@ final class Configuration {
         }
     }
     
+    /**
+     * Font family of a title's menu font, as declared by the package stylesheets.
+     *
+     * @param ?string $version ROM alias, or null for the unnamed Final Fantasy I ROM.
+     */
+    public static function getFontFamily(string $title, ?string $version): string {
+        self::romKey($title, $version); // Rejects unsupported titles and aliases.
+        $family = 'Final Fantasy ' . strtoupper($title);
+        return $version === null ? $family : "$family $version";
+    }
+    
     public static function getDefaultRomVersion(string $title = 'ii'): ?string {
         return self::$defaultRomVersions[$title] ?? null;
     }

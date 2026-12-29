@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
-use Slothsoft\FinalFantasy\I\UnpackHelper;
+use Slothsoft\FinalFantasy\UnpackHelper;
 
 /** @runTestsInSeparateProcesses */
 final class MapAssetTest extends TestCase {

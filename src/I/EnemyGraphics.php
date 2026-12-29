@@ -8,6 +8,7 @@ use Exception;
 use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Core\DOMHelper;
+use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
@@ -65,7 +66,7 @@ final readonly class EnemyGraphics {
         $columns = ($graphic & 1) === 0 ? 4 : 6;
         $firstTile = ($columns === 4 ? [0x12, 0x22] : [0x32, 0x56])[$graphic >> 1];
         $tiles = substr($page, $firstTile * 16, $columns * $columns * 16);
-        return NesSpriteSheet::toTileGrid($tiles, substr($palettes, $paletteId * 4, 4), $columns);
+        return TileSheet::toTileGrid($tiles, substr($palettes, $paletteId * 4, 4), $columns);
     }
     
     /** @return array{string, int} */
@@ -113,6 +114,6 @@ final readonly class EnemyGraphics {
             $tiles .= substr($page, $tile * 16, 16);
             $tilePalettes .= chr($palette - 1); // Boss art uses PPU background palette slots 1 and 2.
         }
-        return NesSpriteSheet::toTileGrid($tiles, $palettes, $columns, 0, $tilePalettes);
+        return TileSheet::toTileGrid($tiles, $palettes, $columns, 0, $tilePalettes);
     }
 }

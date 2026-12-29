@@ -21,6 +21,11 @@ final readonly class Save {
     ];
     private const SKILLS = ['unarmed', 'shield', 'knife', 'staff', 'spear', 'sword', 'axe', 'bow', 'evasion', 'magic-evasion'];
     
+    /** Throws InvalidArgumentException unless the contents are a supported battery save. */
+    public static function validate(string $contents): void {
+        new self($contents);
+    }
+    
     public function __construct(private string $bytes) {
         if (strlen($bytes) !== self::SIZE) {
             throw new InvalidArgumentException('Choose an 8 KiB NES battery save (.sav).');

@@ -8,6 +8,8 @@ use DOMElement;
 use DOMXPath;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\FinalFantasy\SaveRepository;
+use Slothsoft\FinalFantasy\XmlElements;
 use Slothsoft\Savegame\Build\XmlBuilder;
 use Slothsoft\Savegame\Editor;
 use Slothsoft\Savegame\EditorConfig;
@@ -277,7 +279,7 @@ final class GameDataTest extends TestCase {
         self::assertSame(2, ord($contents[0x7E0]));
         self::assertSame(2, ord($contents[0x7E8]));
         self::assertSame(0, ord($contents[0x518]));
-        $repository = new SaveRepository(temp_dir('ff-save-test'));
+        $repository = new SaveRepository(temp_dir('ff-save-test'), Save::validate(...));
         $user = SaveRepository::userId('');
         self::assertNotSame($user, SaveRepository::userId(''));
         self::assertNull($repository->load($user));

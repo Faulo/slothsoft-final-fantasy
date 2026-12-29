@@ -5,6 +5,8 @@ namespace Slothsoft\FinalFantasy\I;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\FinalFantasy\Nes\TileSheet;
+use Slothsoft\FinalFantasy\UnpackHelper;
 
 final class NesSpriteSheetTest extends TestCase {
     use UnpackHelper;
@@ -12,7 +14,7 @@ final class NesSpriteSheetTest extends TestCase {
         $tiles = str_repeat("\xFF", 8) . str_repeat("\0", 8)
             . str_repeat("\0", 8) . str_repeat("\xFF", 8)
             . str_repeat("\xFF", 16) . str_repeat("\0", 16);
-        $png = NesSpriteSheet::toTileGrid($tiles, "\x0F\x00\x10\x30", 2);
+        $png = TileSheet::toTileGrid($tiles, "\x0F\x00\x10\x30", 2);
         $info = getimagesizefromstring($png);
         self::assertIsArray($info);
         self::assertSame([16, 16, IMAGETYPE_PNG], array_slice($info, 0, 3));
@@ -73,7 +75,7 @@ final class NesSpriteSheetTest extends TestCase {
     public function testMenuTileStripUsesColorTwoForTransparencyAndPreservesTileOrder(): void {
         $tiles = "\x80" . str_repeat("\0", 7) . str_repeat("\xFF", 8)
             . "\x01" . str_repeat("\0", 7) . str_repeat("\xFF", 8);
-        $png = NesSpriteSheet::toTileStrip($tiles, "\x0F\0\x01\x30");
+        $png = TileSheet::toTileStrip($tiles, "\x0F\0\x01\x30");
         $info = getimagesizefromstring($png);
         self::assertIsArray($info);
         self::assertSame([16, 8, IMAGETYPE_PNG], array_slice($info, 0, 3));
@@ -88,6 +90,6 @@ final class NesSpriteSheetTest extends TestCase {
     
     public function testRejectsPartialMenuTile(): void {
         $this->expectException(InvalidArgumentException::class);
-        NesSpriteSheet::toTileStrip(str_repeat("\0", 15), str_repeat("\0", 4));
+        TileSheet::toTileStrip(str_repeat("\0", 15), str_repeat("\0", 4));
     }
 }

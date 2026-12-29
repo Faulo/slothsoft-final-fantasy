@@ -5,6 +5,9 @@ namespace Slothsoft\FinalFantasy\I;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\Nes\TrueTypeFont;
+use Slothsoft\FinalFantasy\UnpackHelper;
 
 final class MenuFontTest extends TestCase {
     use UnpackHelper;
@@ -64,7 +67,7 @@ final class MenuFontTest extends TestCase {
         // Tile 6E starts with colors 3, 1, 2 and 0 in that order.
         $tiles[0] = "\xC0";
         $tiles[8] = "\xA0";
-        $font = MenuFont::encode($tiles, [ord('A') => 0x6E], 'Test font', 0x6E, includeSecondaryInk: true);
+        $font = TrueTypeFont::encode($tiles, [ord('A') => 0x6E], 'Test font', 0x6E, includeSecondaryInk: true);
         $tables = self::readTables($font);
         self::assertSame([1, 0, 896, 256, 1024], array_values(self::unpack('n5', substr($tables['glyf'], 0, 10))));
     }
@@ -147,7 +150,7 @@ final class MenuFontTest extends TestCase {
         self::assertSame('Final Fantasy I Test Copy', $names[4]);
         self::assertSame('FinalFantasyITestCopy', $names[6]);
         self::assertSame('Slothsoft-FinalFantasyITestCopy-ROM-1', $names[3]);
-        self::assertSame('Final Fantasy II Chaos Rush', MenuFont::family('II', 'Chaos Rush'));
+        self::assertSame('Final Fantasy II Chaos Rush', Configuration::getFontFamily('ii', 'Chaos Rush'));
     }
     
     public function testPostScriptNamesStayValidAndDistinctForAnyAlias(): void {

@@ -9,9 +9,10 @@ use DOMException;
 use DOMXPath;
 use InvalidArgumentException;
 use RuntimeException;
-use Slothsoft\FinalFantasy\I\MenuFont;
-use Slothsoft\FinalFantasy\I\NesSpriteSheet;
-use Slothsoft\FinalFantasy\I\XmlElements;
+use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\Nes\TileSheet;
+use Slothsoft\FinalFantasy\Nes\TrueTypeFont;
+use Slothsoft\FinalFantasy\XmlElements;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
@@ -74,7 +75,7 @@ final class Catalog {
     }
     
     public function menuFont(): string {
-        return MenuFont::encode($this->menuTiles(), TextCodec::fontCharacterMap(), MenuFont::family('II', $this->version), self::FIRST_MENU_TILE,
+        return TrueTypeFont::encode($this->menuTiles(), TextCodec::fontCharacterMap(), Configuration::getFontFamily('ii', $this->version), self::FIRST_MENU_TILE,
             colorTiles: array_values(TextCodec::privateFontCharacterMap()));
     }
     
@@ -100,11 +101,11 @@ final class Catalog {
                 $maskTiles .= $mask . str_repeat("\0", 8);
             }
         }
-        return NesSpriteSheet::toTileGrid($maskTiles === '' ? str_repeat("\0", 3 * 16) : $maskTiles, "\x0F\x30\x0F\x0F", 3);
+        return TileSheet::toTileGrid($maskTiles === '' ? str_repeat("\0", 3 * 16) : $maskTiles, "\x0F\x30\x0F\x0F", 3);
     }
     
     public function menuTileSheet(): string {
-        return NesSpriteSheet::toTileGrid($this->menuTiles(), self::MENU_PALETTE, 73, transparent: null);
+        return TileSheet::toTileGrid($this->menuTiles(), self::MENU_PALETTE, 73, transparent: null);
     }
     
     public function menuGlyph(int $id, bool $transparent): string {
@@ -112,7 +113,7 @@ final class Catalog {
             throw new InvalidArgumentException('The menu glyph ID is outside the tile block.');
         }
         $tile = substr($this->menuTiles(), ($id - self::FIRST_MENU_TILE) * 16, 16);
-        return NesSpriteSheet::toTileGrid($tile, self::MENU_PALETTE, 1, transparent: $transparent ? 2 : null);
+        return TileSheet::toTileGrid($tile, self::MENU_PALETTE, 1, transparent: $transparent ? 2 : null);
     }
     
     private function menuTiles(): string {

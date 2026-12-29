@@ -7,6 +7,7 @@ use DOMDocument;
 use DOMElement;
 use DOMException;
 use DOMXPath;
+use Slothsoft\FinalFantasy\XmlElements;
 
 /** Interprets the original US spell routines; all balance values come from the manifest. */
 final class SpellEffects {

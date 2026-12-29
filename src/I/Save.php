@@ -22,6 +22,11 @@ final class Save {
     
     private ?FileContainer $file = null;
     
+    /** Throws InvalidArgumentException unless the contents are a supported battery save. */
+    public static function validate(string $contents): void {
+        new self($contents);
+    }
+    
     public function __construct(string $contents) {
         if (strlen($contents) !== 8192) {
             throw new InvalidArgumentException('Choose an 8192-byte NES battery save (.sav), not an emulator save state.');

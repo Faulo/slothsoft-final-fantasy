@@ -13,8 +13,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Module\AbstractModuleTest;
 use Slothsoft\FinalFantasy\I\GameData;
-use Slothsoft\FinalFantasy\I\NesSpriteSheet;
-use Slothsoft\FinalFantasy\I\XmlElements;
+use Slothsoft\FinalFantasy\Nes\TileSheet;
 
 final class AssetsModuleTest extends AbstractModuleTest {
     protected static function getManifestAuthority(): FarahUrlAuthority {
@@ -222,7 +221,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         $pngColors = [];
         for ($index = 0; $index < 64; $index += 4) {
             $palette = pack('C4', $index, $index + 1, $index + 2, $index + 3);
-            $png = NesSpriteSheet::toTileStrip(str_repeat("\0", 16), $palette);
+            $png = TileSheet::toTileStrip(str_repeat("\0", 16), $palette);
             $position = strpos($png, 'PLTE');
             self::assertNotFalse($position);
             foreach (str_split(substr($png, $position + 4, 12), 3) as $rgb) {

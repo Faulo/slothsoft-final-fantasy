@@ -12,6 +12,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\SaveRepository;
 
 /** @runTestsInSeparateProcesses */
 final class PageSchemaTest extends TestCase {
@@ -59,7 +60,7 @@ final class PageSchemaTest extends TestCase {
     public function testEditorMetadataUsesDiskModificationTime(): void {
         $this->requireRom();
         $directory = ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/i/users';
-        $repository = new SaveRepository($directory);
+        $repository = new SaveRepository($directory, Save::validate(...));
         $user = SaveRepository::userId('');
         $contents = str_repeat("\0", 8192);
         $contents[0x4FD] = "\xFF";
@@ -108,7 +109,7 @@ final class PageSchemaTest extends TestCase {
         $rom = GameData::fromFile($path);
         $contents = Save::newGame($rom);
         $directory = ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/i/users';
-        $repository = new SaveRepository($directory);
+        $repository = new SaveRepository($directory, Save::validate(...));
         $user = SaveRepository::userId('');
         if ($stored) {
             $repository->store($user, $contents);

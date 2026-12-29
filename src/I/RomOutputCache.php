@@ -22,7 +22,8 @@ final readonly class RomOutputCache {
         'assets/i/savegame/rom.xml', 'assets/i/savegame/battle-graphics.xml', 'assets/i/xsl/data.xsl',
         'src/I/Catalog.php', 'src/I/EnemyGraphics.php', 'src/I/GameData.php', 'src/I/ItemSources.php',
         'src/I/MapGraphics.php', 'src/I/MenuFont.php', 'src/I/NesArchiveExtractor.php', 'src/I/NesSpriteSheet.php',
-        'src/I/SpellEffects.php', 'src/I/TextCodec.php', 'src/I/XmlElements.php'
+        'src/I/SpellEffects.php', 'src/I/TextCodec.php', 'src/Configuration.php', 'src/Nes/IndexedPng.php',
+        'src/Nes/MapRenderer.php', 'src/Nes/TileSheet.php', 'src/Nes/TrueTypeFont.php', 'src/XmlElements.php'
     ];
     
     private string $bytes;

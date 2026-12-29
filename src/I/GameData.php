@@ -8,6 +8,8 @@ use DOMXPath;
 use Exception;
 use InvalidArgumentException;
 use RuntimeException;
+use Slothsoft\FinalFantasy\Nes\MapRenderer;
+use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
@@ -113,7 +115,7 @@ final class GameData implements EquipmentCatalog {
         }
         $read = fn(string $name): string => $this->readGraphics('//sse:binary[@name="' . $name . '"]');
         if ($id === 'world') {
-            return MapGraphics::world($read('world-layout'), $read('world-tiles'), $read('world-quadrants'), $read('world-attributes'), $read('world-palette'));
+            return MapRenderer::world($read('world-layout'), $read('world-tiles'), $read('world-quadrants'), $read('world-attributes'), $read('world-palette'));
         }
         $map = (int) $id;
         $tileset = ord($read('map-tilesets')[$map]);
@@ -129,7 +131,7 @@ final class GameData implements EquipmentCatalog {
     }
     
     public function getItemIcons(): string {
-        return NesSpriteSheet::toTileStrip(
+        return TileSheet::toTileStrip(
             $this->readGraphics('//sse:image[@name="item-icons"]'),
             $this->readGraphics('//sse:binary[@name="menu-palette"]'),
             2
@@ -137,7 +139,7 @@ final class GameData implements EquipmentCatalog {
     }
     
     public function getMenuCursor(): string {
-        return NesSpriteSheet::toTileGrid(
+        return TileSheet::toTileGrid(
             $this->readGraphics('//sse:image[@name="menu-cursor"]'),
             substr($this->readGraphics('//sse:binary[@name="sprite-palettes"]'), 12, 4),
             2

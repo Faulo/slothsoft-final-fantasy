@@ -13,8 +13,8 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
-use Slothsoft\FinalFantasy\I\UnpackHelper;
-use Slothsoft\FinalFantasy\I\XmlElements;
+use Slothsoft\FinalFantasy\UnpackHelper;
+use Slothsoft\FinalFantasy\XmlElements;
 
 /** @runTestsInSeparateProcesses */
 final class CatalogTest extends TestCase {

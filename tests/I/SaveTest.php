@@ -5,6 +5,7 @@ namespace Slothsoft\FinalFantasy\I;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\FinalFantasy\UnpackHelper;
 
 /** @runTestsInSeparateProcesses */
 final class SaveTest extends TestCase {

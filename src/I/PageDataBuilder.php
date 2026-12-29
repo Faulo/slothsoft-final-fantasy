@@ -18,6 +18,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\SaveRepository;
 use Slothsoft\FinalFantasy\VersionParameters;
 
 /** ROM-backed reference data and persistent private equipment editing. */
@@ -88,7 +89,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
         if ($version !== null && $version !== Configuration::getDefaultRomVersion('i')) {
             $directory .= '/versions/' . hash('sha256', $version);
         }
-        $repository = new SaveRepository($directory . '/users');
+        $repository = new SaveRepository($directory . '/users', Save::validate(...));
         $stored = $repository->load($user);
         $contents = $stored ?? Save::newGame(GameData::fromFile($romPath));
         $save = new Save($contents);

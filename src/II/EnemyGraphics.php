@@ -7,7 +7,7 @@ use DOMDocument;
 use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Core\DOMHelper;
-use Slothsoft\FinalFantasy\I\NesSpriteSheet;
+use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
@@ -52,7 +52,7 @@ final readonly class EnemyGraphics {
         if ($id < 9) {
             $paletteSlot = (ord($formation[0]) >> (7 - $slot)) & 1;
             $tile = ord($this->field('first-tiles')[$id]) - 0x20;
-            return NesSpriteSheet::toTileGrid(substr($page, $tile * 16, $width * $height * 16),
+            return TileSheet::toTileGrid(substr($page, $tile * 16, $width * $height * 16),
                 $this->palette(ord($formation[3 + $paletteSlot])), $width);
         }
         
@@ -69,7 +69,7 @@ final readonly class EnemyGraphics {
             $palette = (ord($attributes[$attributeStart + intdiv($block, 4)]) >> (6 - 2 * ($block % 4))) & 3;
             $tilePalettes .= chr($palette);
         }
-        return NesSpriteSheet::toTileGrid($tiles, $this->palette(ord($formation[3])) . $this->palette(ord($formation[4])), $width, 0, $tilePalettes);
+        return TileSheet::toTileGrid($tiles, $this->palette(ord($formation[3])) . $this->palette(ord($formation[4])), $width, 0, $tilePalettes);
     }
     
     /** @return array{string, int} */

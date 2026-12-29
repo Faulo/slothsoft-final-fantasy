@@ -6,6 +6,8 @@ namespace Slothsoft\FinalFantasy\I;
 use DOMDocument;
 use DOMXPath;
 use RuntimeException;
+use Slothsoft\FinalFantasy\Nes\MapRenderer;
+use Slothsoft\FinalFantasy\XmlElements;
 
 /** Per-playthrough acquisition counts for the original US game's equipment. */
 final class ItemSources {
@@ -26,7 +28,7 @@ final class ItemSources {
             if ($pointer < 128 || $pointer >= strlen($layouts) || $tileset > 7) {
                 throw new RuntimeException('Invalid acquisition map data.');
             }
-            $tiles = MapGraphics::decompress(substr($layouts, $pointer), 4096);
+            $tiles = MapRenderer::decompress(substr($layouts, $pointer), 4096);
             foreach (array_unique(str_split($tiles)) as $tile) {
                 $offset = $tileset * 256 + ord($tile) * 2;
                 $special = ord($properties[$offset]) & 0x1E;

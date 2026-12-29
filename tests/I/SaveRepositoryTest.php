@@ -5,12 +5,13 @@ namespace Slothsoft\FinalFantasy\I;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\FinalFantasy\SaveRepository;
 
 /** @covers \Slothsoft\FinalFantasy\I\SaveRepository */
 final class SaveRepositoryTest extends TestCase {
     public function testPersistenceIsolationAndRejectedUpload(): void {
         $directory = temp_dir('ff-repository');
-        $repository = new SaveRepository($directory);
+        $repository = new SaveRepository($directory, Save::validate(...));
         $user = SaveRepository::userId('');
         $other = SaveRepository::userId('');
         self::assertNotSame($user, $other);

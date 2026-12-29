@@ -7,6 +7,7 @@ use DOMDocument;
 use DOMXPath;
 use RuntimeException;
 use Slothsoft\Core\DOMHelper;
+use Slothsoft\FinalFantasy\XmlElements;
 use XSLTProcessor;
 
 /** @internal */

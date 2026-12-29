@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
-use Slothsoft\FinalFantasy\I\SaveRepository;
+use Slothsoft\FinalFantasy\SaveRepository;
 
 /** @runTestsInSeparateProcesses */
 final class SaveTest extends TestCase {
@@ -68,9 +68,7 @@ final class SaveTest extends TestCase {
         $original = self::fixture();
         foreach (['ChaosRush', 'NeoDemiforce'] as $edition) {
             $directory = ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/ii/versions/' . hash('sha256', $edition) . '/users';
-            $repository = new SaveRepository($directory, static function (string $contents): void {
-                new Save($contents);
-            });
+            $repository = new SaveRepository($directory, Save::validate(...));
             $repository->store($user, $original);
             try {
                 $_GET = ['slot' => '3', 'user' => $user];

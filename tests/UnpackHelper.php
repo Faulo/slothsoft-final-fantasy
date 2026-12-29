@@ -1,7 +1,7 @@
 <?php
 declare(strict_types = 1);
 
-namespace Slothsoft\FinalFantasy\I;
+namespace Slothsoft\FinalFantasy;
 
 use PHPUnit\Framework\Assert;
 

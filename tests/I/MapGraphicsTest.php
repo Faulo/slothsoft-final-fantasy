@@ -6,19 +6,21 @@ namespace Slothsoft\FinalFantasy\I;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\Nes\MapRenderer;
+use Slothsoft\FinalFantasy\UnpackHelper;
 
 final class MapGraphicsTest extends TestCase {
     use UnpackHelper;
     
     public function testLiteralRunAndZeroLengthRun(): void {
-        self::assertSame("\x01\x02\x02\x02", MapGraphics::decompress("\x01\x82\x03\xFF", 4));
-        self::assertSame(str_repeat("\x7E", 256), MapGraphics::decompress("\xFE\0\xFF", 256));
+        self::assertSame("\x01\x02\x02\x02", MapRenderer::decompress("\x01\x82\x03\xFF", 4));
+        self::assertSame(str_repeat("\x7E", 256), MapRenderer::decompress("\xFE\0\xFF", 256));
     }
     
     /** @dataProvider malformedLayouts */
     public function testRejectsMalformedLayout(string $data, int $size): void {
         $this->expectException(InvalidArgumentException::class);
-        MapGraphics::decompress($data, $size);
+        MapRenderer::decompress($data, $size);
     }
     
     /** @return list<array{string, int}> */

@@ -11,6 +11,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\UnpackHelper;
 
 /** @runTestsInSeparateProcesses */
 final class EnemySpriteTest extends TestCase {

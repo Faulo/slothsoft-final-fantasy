@@ -6,6 +6,7 @@ namespace Slothsoft\FinalFantasy\I;
 use DOMDocument;
 use DOMXPath;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\FinalFantasy\XmlElements;
 
 final class ItemSourcesTest extends TestCase {
     public function testCountsPlacedSourcesAndSharedFlagsOnlyOnce(): void {

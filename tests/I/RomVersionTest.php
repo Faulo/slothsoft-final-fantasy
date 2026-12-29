@@ -12,6 +12,8 @@ use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
+use Slothsoft\FinalFantasy\SaveRepository;
+use Slothsoft\FinalFantasy\UnpackHelper;
 
 /** @runTestsInSeparateProcesses */
 final class RomVersionTest extends TestCase {
@@ -83,7 +85,7 @@ final class RomVersionTest extends TestCase {
         Configuration::setDefaultRomVersion('US', 'i');
         ServerEnvironment::setDataDirectory(temp_dir(__CLASS__));
         $directory = ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/i';
-        $legacy = new SaveRepository($directory . '/users');
+        $legacy = new SaveRepository($directory . '/users', Save::validate(...));
         $user = SaveRepository::userId('');
         $contents = Save::newGame(GameData::fromFile($rom));
         $contents[0x1FFF] = "\x5A";
@@ -102,7 +104,7 @@ final class RomVersionTest extends TestCase {
         $_POST = ['ff-action' => 'save', 'equipment' => $equipment];
         Module::clearAllCachedAssets();
         self::assertSame(200, $this->request('api/editor', $copy, 'POST')->getStatusCode());
-        $named = new SaveRepository($directory . '/versions/' . hash('sha256', 'Copy') . '/users');
+        $named = new SaveRepository($directory . '/versions/' . hash('sha256', 'Copy') . '/users', Save::validate(...));
         $edited = $named->load($user);
         self::assertNotNull($edited);
         self::assertSame(1, (new Save($edited))->getCharacters()[0]['weapons'][0]['id']);

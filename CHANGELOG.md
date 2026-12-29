@@ -35,6 +35,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require Farah and Farah Testing 2.0.0-RC2 or later. Farah 1.x and
   2.0.0-RC1 are no longer supported. Asset builders implement Farah 2's
   `ExecutableBuilderStrategyInterface` and require its typed asset arguments.
+- Move code shared by both games out of the Final Fantasy I namespace.
+  `Slothsoft\FinalFantasy\Nes` holds `TrueTypeFont`, `TileSheet`,
+  `IndexedPng` and `MapRenderer`. `XmlElements` and `SaveRepository` moved to
+  `Slothsoft\FinalFantasy`, and `Configuration::getFontFamily()` names the menu
+  fonts. The shared `SaveRepository` requires a validator such as
+  `Save::validate(...)`. The Final Fantasy I and II namespaces no longer use
+  each other's classes.
+
+### Deprecated
+
+- `I\MenuFont::encode()`, `I\NesSpriteSheet::toTileStrip()`, `toTileGrid()`
+  and `encodePng()`, `I\MapGraphics::decompress()`, `world()`, `worldLayout()`
+  and `render()`, `I\XmlElements` and `I\SaveRepository`. Use the shared
+  classes instead. The Final Fantasy I-specific `MenuFont::toTrueType()`,
+  `NesSpriteSheet::toPng()` and `MapGraphics::standard()` remain.
 
 ### Fixed
 

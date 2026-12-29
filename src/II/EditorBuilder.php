@@ -18,7 +18,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\Configuration;
-use Slothsoft\FinalFantasy\I\SaveRepository;
+use Slothsoft\FinalFantasy\SaveRepository;
 use SplFileInfo;
 
 final class EditorBuilder implements ExecutableBuilderStrategyInterface {
@@ -49,9 +49,7 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
             $editor->setAttribute('user', $user);
             $repository = new SaveRepository(
                 ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/ii/versions/' . hash('sha256', $version) . '/users',
-                static function (string $contents): void {
-                    new Save($contents);
-                }
+                Save::validate(...),
             );
             $this->process($catalog, $document, $editor, $repository, $user, $args);
         } catch (InvalidArgumentException $exception) {
