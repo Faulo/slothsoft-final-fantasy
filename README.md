@@ -129,6 +129,12 @@ catalog entry with separate ROM names and IDs.
   integer rolls out of 100. Enemy `average-drop-value` weights gil and the
   sell value of items by those roll counts. Initial player-chosen character names
   appear as party slots in starting equipment sources.
+- Each enemy lists its loot table as `drop` children, most likely first.
+  Every defeated enemy rolls once from 0 to 99, and the rolls of all drops
+  add up to 100. A drop's `kind` is `item` with `item-id` and `name`, `gil`
+  with the amount, or `none`. Repeated table slots are merged. `drop-set`
+  is the ROM table index shared by enemies with the same loot.
+  [Monster drop routine](https://github.com/everything8215/ff2/blob/8d26190877e02151c57fd9124a7831377ab0d57b/ff2j.asm#L5263)
 
 The equipment, consumable, spell, ability, and enemy tables were checked
 against Gamer Corner Guides. Both fixtures give Gold Hairpin a 2-point

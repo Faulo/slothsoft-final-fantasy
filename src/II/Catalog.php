@@ -139,9 +139,14 @@ final class Catalog {
     }
     
     public function maps(): Maps {
+        return new Maps($this->binary(...), $this->itemNames(), $this->names('enemy-names'), array_column($this->numbers('prices'), 'price'));
+    }
+    
+    /** @return array<int, string> */
+    private function itemNames(): array {
         $inventory = array_combine(range(1, 0x2E), $this->names('inventory-names'));
         $equipment = array_combine(range(0x30, 0xBF), $this->names('item-names'));
-        return new Maps($this->binary(...), $inventory + $equipment, $this->names('enemy-names'), array_column($this->numbers('prices'), 'price'));
+        return $inventory + $equipment;
     }
     
     public function decodeSaveName(string $name): string {
@@ -225,7 +230,7 @@ final class Catalog {
         }
         $abilities = self::append($root, 'abilities');
         $enemies = self::append($root, 'enemies');
-        $attackIds = $this->appendEnemies($enemies, $enemyNames, $drops, $prices);
+        $attackIds = $this->appendEnemies($enemies, $enemyNames, $drops, $prices, $this->itemNames());
         foreach ($attackIds as $id) {
             $attack = $actions[$id - 1];
             $magicId = $attack['magic-id'];
@@ -389,20 +394,24 @@ final class Catalog {
     
     /** @return list<array<int, int>> */
     private function enemyDrops(): array {
-        $rewards = str_split($this->binary('drop-rewards'), 8);
-        $thresholds = str_split($this->binary('drop-thresholds'));
+        $thresholds = $this->binary('drop-thresholds');
+        $slotRolls = [];
+        $lower = -1;
+        // 05/A9FE rolls 0–99 once per defeated monster, then searches from the
+        // narrowest threshold up and takes the first slot that covers the roll.
+        for ($slot = 7; $slot >= 0; $slot--) {
+            $upper = max($lower, min(99, ord($thresholds[$slot])));
+            $slotRolls[$slot] = $upper - $lower;
+            $lower = $upper;
+        }
         $sets = [];
-        foreach ($rewards as $set) {
-            $byItem = [];
-            $lower = -1;
-            // 05/A9FE searches from the narrowest threshold up and takes the first match.
-            foreach (array_reverse(str_split($set), preserve_keys: true) as $slot => $byte) {
-                $upper = min(99, ord($thresholds[$slot]));
-                $item = ord($byte);
-                $byItem[$item] = ($byItem[$item] ?? 0) + $upper - $lower;
-                $lower = $upper;
+        foreach (str_split($this->binary('drop-rewards'), 8) as $set) {
+            // Slots are ordered from the most to the least likely. Repeated rewards are merged.
+            $byReward = [];
+            foreach (str_split($set) as $slot => $byte) {
+                $byReward[ord($byte)] = ($byReward[ord($byte)] ?? 0) + $slotRolls[$slot];
             }
-            $sets[] = array_filter($byItem, static fn(int $rolls): bool => $rolls > 0);
+            $sets[] = array_filter($byReward, static fn(int $rolls): bool => $rolls > 0);
         }
         return array_map(static fn(string $id): array => $sets[ord($id)], str_split($this->binary('enemy-drop-sets')));
     }
@@ -428,14 +437,16 @@ final class Catalog {
      * @param list<string> $names
      * @param list<array<int, int>> $drops
      * @param list<int> $prices
+     * @param array<int, string> $itemNames
      * @return list<int>
      * @throws DOMException
      */
-    private function appendEnemies(DOMElement $enemies, array $names, array $drops, array $prices): array {
+    private function appendEnemies(DOMElement $enemies, array $names, array $drops, array $prices, array $itemNames): array {
         $levels = array_column($this->numbers('enemy-levels'), 'level');
         $vitals = array_column($this->numbers('enemy-vitals'), 'value');
         $stats = array_column($this->numbers('enemy-stat-values'), 'value');
         $gil = array_column($this->numbers('drop-gil'), 'gil');
+        $dropSets = $this->binary('enemy-drop-sets');
         $scripts = [];
         foreach ($this->groups('enemy-ai') as $script) {
             $scripts[] = array_map(static fn(DOMElement $move): int => (int) $move->getAttribute('value'),
@@ -456,7 +467,7 @@ final class Catalog {
                 $dropValue += $value * $rolls;
             }
             $enemy = self::append($enemies, 'enemy', [
-                    'id' => $id, 'name' => $names[$id], 'rank' => $levels[$id],
+                    'id' => $id, 'name' => $names[$id], 'rank' => $levels[$id], 'drop-set' => ord($dropSets[$id]),
                     'hp' => $vitals[$record['hp-id']], 'mp' => $vitals[$record['mp-id']],
                     'hits' => $stats[$attack >> 4], 'accuracy' => $stats[16 + ($attack & 15)],
                     'attack' => $stats[32 + ($damage >> 4)], 'defense' => $stats[32 + ($defense >> 4)],
@@ -474,6 +485,15 @@ final class Catalog {
                     $used[$move] = true;
                     self::append($enemy, 'ability-ref', ['id' => $move]);
                 }
+            }
+            foreach ($drops[$id] as $reward => $rolls) {
+                // 05/AA0E adds gil for rewards from $F0 and stores other values as the obtained item.
+                $drop = match (true) {
+                    $reward >= 0xF0 => ['kind' => 'gil', 'gil' => $gil[$reward & 15]],
+                    $reward === 0 => ['kind' => 'none'],
+                    default => ['kind' => 'item', 'item-id' => $reward] + (isset($itemNames[$reward]) ? ['name' => $itemNames[$reward]] : []),
+                };
+                self::append($enemy, 'drop', $drop + ['rolls' => $rolls]);
             }
         }
         $ids = array_keys($used);

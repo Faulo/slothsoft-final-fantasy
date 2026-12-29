@@ -14,6 +14,7 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\I\UnpackHelper;
+use Slothsoft\FinalFantasy\I\XmlElements;
 
 /** @runTestsInSeparateProcesses */
 final class CatalogTest extends TestCase {
@@ -75,6 +76,14 @@ final class CatalogTest extends TestCase {
             self::assertSame(20.0, $xpath->evaluate('count(//sf2:spell[@school="white"])'));
             self::assertSame(128.0, $xpath->evaluate('count(//sf2:enemy)'));
             self::assertGreaterThan(0, $xpath->evaluate('count(//sf2:enemy/sf2:ability-ref)'));
+            self::assertSame(0.0, $xpath->evaluate('count(//sf2:enemy[not(sf2:drop)] | //sf2:enemy[sum(sf2:drop/@rolls) != 100])'));
+            self::assertSame($xpath->evaluate('count(//sf2:source[@kind="drop"])'), $xpath->evaluate('count(//sf2:enemy/sf2:drop[@kind="item"][@name])'));
+            $vampThorn = '//sf2:enemy[@id="1"][@drop-set="27"][@average-drop-value="18.17"]';
+            self::assertSame(['gil:3:39', 'gil:6:30', 'gil:12:10', 'item:17:10', 'item:22:5', 'item:16:6'], array_map(
+                static fn(DOMElement $drop): string => $drop->getAttribute('kind') . ':' . ($drop->getAttribute('gil') . $drop->getAttribute('item-id')) . ':' . $drop->getAttribute('rolls'),
+                XmlElements::query($xpath, $vampThorn . '/sf2:drop')));
+            self::assertSame(1.0, $xpath->evaluate('count(//sf2:item[@id="16"][@name = ' . $vampThorn . '/sf2:drop[@item-id="16"]/@name]/sf2:source[@kind="drop"][@id="1"][@rolls="6"])'));
+            self::assertSame(1.0, $xpath->evaluate('count(//sf2:enemy[@id="127"]/sf2:drop[@kind="none"][@rolls="100"][not(@item-id)])'));
             self::assertSame(0.0, $xpath->evaluate('count(//*[@name and contains(@name, "�")])'));
             $nameAttributes = $xpath->query('//@name');
             self::assertNotFalse($nameAttributes);
