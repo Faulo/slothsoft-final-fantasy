@@ -8,6 +8,7 @@ use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AbstractMapParameterFilter;
 
+/** @internal */
 class VersionParameters extends AbstractMapParameterFilter {
     protected const GAME = 'i';
     

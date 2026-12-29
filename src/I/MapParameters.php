@@ -6,6 +6,7 @@ namespace Slothsoft\FinalFantasy\I;
 use Slothsoft\Core\IO\Sanitizer\StringSanitizer;
 use Slothsoft\FinalFantasy\VersionParameters;
 
+/** @internal */
 final class MapParameters extends VersionParameters {
     /** @return array<string, StringSanitizer> */
     protected function createValueSanitizers(): array {

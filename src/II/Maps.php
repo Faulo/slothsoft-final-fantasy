@@ -10,7 +10,11 @@ use DOMException;
 use Slothsoft\FinalFantasy\Nes\MapRenderer;
 use Slothsoft\FinalFantasy\XmlElements;
 
-/** Renders map backgrounds and exposes the connections and objects on the selected map. */
+/**
+ * Renders map backgrounds and exposes the connections and objects on the selected map.
+ *
+ * @internal
+ */
 final class Maps {
     private MapLayouts $layouts;
     

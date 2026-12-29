@@ -5,7 +5,11 @@ namespace Slothsoft\FinalFantasy\II;
 
 use Closure;
 
-/** Reads the NPC dispatch routines that use and award items. */
+/**
+ * Reads the NPC dispatch routines that use and award items.
+ *
+ * @internal
+ */
 final class QuestItems {
     private const NPC_NAMES = [
         0x01 => 'Hilda', 0x08 => 'Minwu', 0x0B => 'Gordon', 0x13 => 'Josef', 0x19 => 'Ricard',

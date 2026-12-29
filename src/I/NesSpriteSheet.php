@@ -7,7 +7,11 @@ use InvalidArgumentException;
 use Slothsoft\FinalFantasy\Nes\IndexedPng;
 use Slothsoft\FinalFantasy\Nes\TileSheet;
 
-/** Final Fantasy I class sprite sheets: eight 16x24 poses per class. */
+/**
+ * Final Fantasy I class sprite sheets: eight 16x24 poses per class.
+ *
+ * @internal
+ */
 final class NesSpriteSheet {
     public const WIDTH = 128;
     public const HEIGHT = 24;
@@ -31,20 +35,5 @@ final class NesSpriteSheet {
             }
         }
         return IndexedPng::encode(self::WIDTH, self::HEIGHT, $scanlines, $palette, 0);
-    }
-    
-    /** @deprecated 2.3.0 Use \Slothsoft\FinalFantasy\Nes\TileSheet::toTileStrip(). */
-    public static function toTileStrip(string $tiles, string $palette, int $transparent = 2): string {
-        return TileSheet::toTileStrip($tiles, $palette, $transparent);
-    }
-    
-    /** @deprecated 2.3.0 Use \Slothsoft\FinalFantasy\Nes\TileSheet::toTileGrid(). */
-    public static function toTileGrid(string $tiles, string $palette, int $columns, ?int $transparent = 0, ?string $tilePalettes = null): string {
-        return TileSheet::toTileGrid($tiles, $palette, $columns, $transparent, $tilePalettes);
-    }
-    
-    /** @deprecated 2.3.0 Use \Slothsoft\FinalFantasy\Nes\IndexedPng::encode(). */
-    public static function encodePng(int $width, int $height, string $scanlines, string $palette, ?int $transparent = null): string {
-        return IndexedPng::encode($width, $height, $scanlines, $palette, $transparent);
     }
 }

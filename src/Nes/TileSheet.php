@@ -5,7 +5,11 @@ namespace Slothsoft\FinalFantasy\Nes;
 
 use InvalidArgumentException;
 
-/** NES 8x8 two-bitplane tiles rendered as indexed PNG grids. */
+/**
+ * NES 8x8 two-bitplane tiles rendered as indexed PNG grids.
+ *
+ * @internal
+ */
 final class TileSheet {
     public static function toTileStrip(string $tiles, string $palette, int $transparent = 2): string {
         return self::toTileGrid($tiles, $palette, intdiv(strlen($tiles), 16), $transparent);

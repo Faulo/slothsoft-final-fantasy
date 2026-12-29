@@ -5,7 +5,11 @@ namespace Slothsoft\FinalFantasy\II;
 
 use InvalidArgumentException;
 
-/** Edits the four independent slots in the 8 KiB NES battery format. */
+/**
+ * Edits the four independent slots in the 8 KiB NES battery format.
+ *
+ * @internal
+ */
 final readonly class Save {
     public const SIZE = 8192;
     private const SLOT_SIZE = 0x300;

@@ -12,7 +12,11 @@ use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
-/** Reconstructs battle portraits from the first formation that uses each enemy. */
+/**
+ * Reconstructs battle portraits from the first formation that uses each enemy.
+ *
+ * @internal
+ */
 final readonly class EnemyGraphics {
     /** @param array<string, string> $data */
     private function __construct(private array $data) {

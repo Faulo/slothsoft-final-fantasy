@@ -17,6 +17,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 use Slothsoft\FinalFantasy\RomOutputCache;
 use SplFileInfo;
 
+/** @internal */
 final class MapBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {

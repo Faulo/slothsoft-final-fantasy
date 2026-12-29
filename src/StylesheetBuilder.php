@@ -12,6 +12,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 
+/** @internal */
 class StylesheetBuilder implements ExecutableBuilderStrategyInterface {
     protected const GAME = 'i';
     

@@ -6,7 +6,11 @@ namespace Slothsoft\FinalFantasy\I;
 use InvalidArgumentException;
 use Slothsoft\FinalFantasy\Nes\PrgArchiveExtractor;
 
-/** Decodes iNES containers with the Final Fantasy I US PRG layout. */
+/**
+ * Decodes iNES containers with the Final Fantasy I US PRG layout.
+ *
+ * @internal
+ */
 final class NesArchiveExtractor extends PrgArchiveExtractor {
     public const US_PRG_SHA256 = 'fa456d852372173ea31b192459ba1a2026f779df67793327ba6e132476c1d034';
     

@@ -5,7 +5,11 @@ namespace Slothsoft\FinalFantasy\II;
 
 use RuntimeException;
 
-/** Expands the ROM's compressed text and maps menu tile IDs to Unicode. */
+/**
+ * Expands the ROM's compressed text and maps menu tile IDs to Unicode.
+ *
+ * @internal
+ */
 final readonly class TextCodec {
     private const FIRST_PAIR = 0x3B;
     private const LAST_PAIR = 0x6D;

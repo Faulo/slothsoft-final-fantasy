@@ -15,7 +15,11 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 use Slothsoft\FinalFantasy\RomOutputCache;
 use Slothsoft\FinalFantasy\VersionParameters;
 
-/** Converts the configured ROM's map graphics to an opaque PNG on demand. */
+/**
+ * Converts the configured ROM's map graphics to an opaque PNG on demand.
+ *
+ * @internal
+ */
 final class MapBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $version = VersionParameters::resolve($args);

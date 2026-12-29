@@ -14,7 +14,11 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 use Slothsoft\FinalFantasy\RomOutputCache;
 use Slothsoft\FinalFantasy\VersionParameters;
 
-/** Converts the configured ROM's class graphics to a transparent PNG on demand. */
+/**
+ * Converts the configured ROM's class graphics to a transparent PNG on demand.
+ *
+ * @internal
+ */
 final class ClassSpriteBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $version = VersionParameters::resolve($args);

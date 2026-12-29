@@ -5,7 +5,11 @@ namespace Slothsoft\FinalFantasy\II;
 
 use Closure;
 
-/** Decodes the field maps and their triggers using the scan order at 00/9D97. */
+/**
+ * Decodes the field maps and their triggers using the scan order at 00/9D97.
+ *
+ * @internal
+ */
 final class MapLayouts {
     /** @param Closure(string): string $read */
     public function __construct(private readonly Closure $read) {

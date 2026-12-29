@@ -15,7 +15,11 @@ use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveExtractor;
 use Slothsoft\Savegame\Node\FileContainer;
 use SplFileInfo;
 
-/** Equipment editing for the original US game's battery SRAM format. */
+/**
+ * Equipment editing for the original US game's battery SRAM format.
+ *
+ * @internal
+ */
 final class Save {
     
     private string $contents;

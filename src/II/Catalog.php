@@ -17,7 +17,11 @@ use Slothsoft\FinalFantasy\XmlElements;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
-/** Builds the reference catalog from a parsed, ROM-backed Savegame dataset. */
+/**
+ * Builds the reference catalog from a parsed, ROM-backed Savegame dataset.
+ *
+ * @internal
+ */
 final class Catalog {
     public const XML_NAMESPACE = 'http://schema.slothsoft.net/final-fantasy/ii';
     public const FIRST_MENU_TILE = 0x6E;

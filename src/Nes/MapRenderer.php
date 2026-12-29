@@ -5,7 +5,11 @@ namespace Slothsoft\FinalFantasy\Nes;
 
 use InvalidArgumentException;
 
-/** Renders NES metatile maps and the overworld layout shared by Final Fantasy I and II. */
+/**
+ * Renders NES metatile maps and the overworld layout shared by Final Fantasy I and II.
+ *
+ * @internal
+ */
 final class MapRenderer {
     /** Decode the game's literal/run format, bounded by the destination size. */
     public static function decompress(string $data, int $size): string {

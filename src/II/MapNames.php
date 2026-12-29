@@ -3,7 +3,11 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FinalFantasy\II;
 
-/** Atlas labels for ROM maps that have a confirmed location. */
+/**
+ * Atlas labels for ROM maps that have a confirmed location.
+ *
+ * @internal
+ */
 final class MapNames {
     // The NES stores numeric map destinations. These atlas labels describe
     // the locations in the shared map layout, including alternate map states.

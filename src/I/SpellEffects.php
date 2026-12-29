@@ -9,7 +9,11 @@ use DOMException;
 use DOMXPath;
 use Slothsoft\FinalFantasy\XmlElements;
 
-/** Interprets the original US spell routines; all balance values come from the manifest. */
+/**
+ * Interprets the original US spell routines; all balance values come from the manifest.
+ *
+ * @internal
+ */
 final class SpellEffects {
     private const AILMENTS = [1 => 'Death', 2 => 'Stone', 4 => 'Poison', 8 => 'Blindness', 16 => 'Paralysis', 32 => 'Sleep', 64 => 'Silence', 128 => 'Confusion'];
     private const ELEMENTS = [1 => 'Status', 2 => 'Poison, Stone', 4 => 'Time', 8 => 'Death', 16 => 'Fire', 32 => 'Ice', 64 => 'Lightning', 128 => 'Earth'];

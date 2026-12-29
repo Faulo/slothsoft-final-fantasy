@@ -7,7 +7,11 @@ use Closure;
 use InvalidArgumentException;
 use RuntimeException;
 
-/** Private persistent saves; the random URL identifier grants access to its save. */
+/**
+ * Private persistent saves; the random URL identifier grants access to its save.
+ *
+ * @internal
+ */
 final class SaveRepository {
     /** @param Closure(string): void $validator Throws InvalidArgumentException for unsupported saves. */
     public function __construct(private string $directory, private Closure $validator) {

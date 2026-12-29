@@ -22,7 +22,11 @@ use Slothsoft\FinalFantasy\RomOutputCache;
 use Slothsoft\FinalFantasy\SaveRepository;
 use Slothsoft\FinalFantasy\VersionParameters;
 
-/** ROM-backed reference data and persistent private equipment editing. */
+/**
+ * ROM-backed reference data and persistent private equipment editing.
+ *
+ * @internal
+ */
 final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     private const NS = GameData::XML_NAMESPACE;
     

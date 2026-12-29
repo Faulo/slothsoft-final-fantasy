@@ -6,7 +6,11 @@ namespace Slothsoft\FinalFantasy\Nes;
 use InvalidArgumentException;
 use RuntimeException;
 
-/** Writes indexed PNGs whose palette entries are NES hardware color indices. */
+/**
+ * Writes indexed PNGs whose palette entries are NES hardware color indices.
+ *
+ * @internal
+ */
 final class IndexedPng {
     // Conventional 2C02 RGB approximation. The ROM stores hardware color indices,
     // not RGB values; composite NES colors vary with the display and decoder.

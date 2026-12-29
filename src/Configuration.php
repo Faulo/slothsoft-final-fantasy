@@ -9,7 +9,10 @@ use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\FinalFantasy\Nes\PrgArchiveExtractor;
 use ZipArchive;
 
-/** Host applications supply private game files; the module ships no game binaries. */
+/**
+ * Host applications supply private game files; the module ships no game binaries.
+ * This is the package's public PHP API. All other classes are internal.
+ */
 final class Configuration {
     /** @var array<string, string> */
     private static array $romPaths = [];

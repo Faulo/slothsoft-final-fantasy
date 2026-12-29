@@ -12,7 +12,11 @@ use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
-/** Renders the enemy graphics and palette assigned by the original battle formations. */
+/**
+ * Renders the enemy graphics and palette assigned by the original battle formations.
+ *
+ * @internal
+ */
 final readonly class EnemyGraphics {
     /** @param array<string, string> $data */
     private function __construct(private array $data) {

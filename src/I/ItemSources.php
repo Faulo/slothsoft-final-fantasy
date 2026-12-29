@@ -9,7 +9,11 @@ use RuntimeException;
 use Slothsoft\FinalFantasy\Nes\MapRenderer;
 use Slothsoft\FinalFantasy\XmlElements;
 
-/** Per-playthrough acquisition counts for the original US game's equipment. */
+/**
+ * Per-playthrough acquisition counts for the original US game's equipment.
+ *
+ * @internal
+ */
 final class ItemSources {
     public static function appendTo(DOMDocument $document, DOMDocument $dataset): void {
         $raw = new DOMXPath($dataset);

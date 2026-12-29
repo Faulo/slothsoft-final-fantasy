@@ -22,6 +22,7 @@ use Slothsoft\FinalFantasy\SaveRepository;
 use Slothsoft\FinalFantasy\XmlElements;
 use SplFileInfo;
 
+/** @internal */
 final class EditorBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {

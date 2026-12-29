@@ -10,7 +10,11 @@ use DOMNode;
 use DOMXPath;
 use RuntimeException;
 
-/** Checked element-only queries and element construction for the game-data XML contract. */
+/**
+ * Checked element-only queries and element construction for the game-data XML contract.
+ *
+ * @internal
+ */
 final class XmlElements {
     /** @return list<DOMElement> */
     public static function query(DOMXPath $xpath, string $expression, ?DOMNode $context = null): array {

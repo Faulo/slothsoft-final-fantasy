@@ -6,7 +6,11 @@ namespace Slothsoft\FinalFantasy\I;
 use DOMDocument;
 use DOMElement;
 
-/** The US game's single-tile alphabet, with text fallbacks and structured pictograms. */
+/**
+ * The US game's single-tile alphabet, with text fallbacks and structured pictograms.
+ *
+ * @internal
+ */
 final class TextCodec {
     
     private const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';

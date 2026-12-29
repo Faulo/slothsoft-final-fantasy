@@ -12,6 +12,8 @@ use SplFileInfo;
 /**
  * Reads the flat 256 KiB PRG of an iNES ROM without CHR ROM, as used by Final Fantasy I and II.
  * Savegame manifests address the PRG directly, independent of how the mapper exposes its banks.
+ *
+ * @internal
  */
 class PrgArchiveExtractor implements ArchiveExtractorInterface {
     public const PRG_SIZE = 0x40000;

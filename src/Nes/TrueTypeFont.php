@@ -7,6 +7,8 @@ use InvalidArgumentException;
 
 /** Converts NES menu tiles to TrueType outlines with optional color layers.
  * @see https://learn.microsoft.com/en-us/typography/opentype/spec/otff
+ *
+ * @internal
  */
 final class TrueTypeFont {
     private const EMPTY_MASK = "\0\0\0\0\0\0\0\0";

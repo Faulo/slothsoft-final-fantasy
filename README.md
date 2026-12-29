@@ -89,6 +89,10 @@ bytes or changing generation inputs creates a new cache entry. The cache
 is private and can be cleared to regenerate these files. The editor reuses
 the catalog and reads each user's save from the private data directory.
 
+`Configuration` is the only public PHP API. Hosts use the Farah assets, their
+parameters and the XML schemas. All other classes are `@internal` and can
+change in any release.
+
 ## Module and schema
 
 ### Final Fantasy II reference data
@@ -253,7 +257,7 @@ Development tests exercise both `test-files/ff2-demiforce.zip` and
 ### Equipment acquisition
 
 Each weapon and armor record exposes `shop-count`, `chest-count` and `npc-count`
-in XML (`shopCount`, `chestCount`, `npcCount` in PHP). These count sources per new
+in XML. These count sources per new
 playthrough, independently of the user's save. A positive shop count means
 unlimited purchases; otherwise add chest and NPC counts to obtain the finite
 number of copies. Spells do not expose these attributes.
@@ -276,7 +280,7 @@ in the schema so existing documents remain valid.
 
 `farah://slothsoft@final-fantasy/i/gfx/map?map=world` renders the overworld as an
 opaque 4096×4096 PNG. Map IDs `0`–`60` render the original standard maps as
-1024×1024 PNGs. `GameData::getMap(string $id)` exposes the same renderer in PHP.
+1024×1024 PNGs.
 Invalid IDs return HTTP 400; an unavailable ROM returns HTTP 503 without exposing
 its path. Layouts, metatile quadrants, NES 2bpp graphics and palette indices come
 from `i/savegame/rom.xml`, including the menu font used for shop signs.
@@ -425,8 +429,7 @@ assign different palettes to the same enemy. The Fiends and CHAOS use their
 original tile maps and two formation palettes. [NES formation drawing routines](https://github.com/Entroper/FF1Disassembly/blob/ea16eae0dc214eca85ad629cd8b778e3371797f7/Final%20Fantasy%20Disassembly/bank_0B.asm#L2103-L2511)
 
 The focused `i/savegame/battle-graphics` manifest reads the tiles, formations,
-boss layouts and palettes from the configured ROM. Use
-`EnemyGraphics::fromFile($romPath)->getSprite($id)` for the same PNG in PHP.
+boss layouts and palettes from the configured ROM.
 The directory at `i/gfx/enemy/` lists all 128 enemy sprites as a Farah XML
 index. Both sprite directories use the ID in the path and publish their
 indexes independently of ROM availability. Unknown paths return HTTP 404.

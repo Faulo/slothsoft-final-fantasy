@@ -3,7 +3,11 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FinalFantasy\II;
 
-/** Describes the effect dispatch at 0C/BE8A and its unmodified per-target range. */
+/**
+ * Describes the effect dispatch at 0C/BE8A and its unmodified per-target range.
+ *
+ * @internal
+ */
 final class AbilityEffects {
     private const EFFECTS = [
         'damage', 'damage', 'heal-hp', 'inflict-status', 'inflict-status', 'slow', 'haste', 'fear',

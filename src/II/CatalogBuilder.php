@@ -19,6 +19,7 @@ use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\RomOutputCache;
 use SplFileInfo;
 
+/** @internal */
 final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {

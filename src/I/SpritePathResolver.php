@@ -10,6 +10,7 @@ use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterf
 use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Slothsoft\FinalFantasy\VersionParameters;
 
+/** @internal */
 final class SpritePathResolver implements PathResolverStrategyInterface {
     private const SPRITES = [
         'class' => ['count' => 12, 'builder' => ClassSpriteBuilder::class],

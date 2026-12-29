@@ -5,7 +5,11 @@ namespace Slothsoft\FinalFantasy\II;
 
 use Closure;
 
-/** Resolves merchandise and treasure to the maps that contain them. */
+/**
+ * Resolves merchandise and treasure to the maps that contain them.
+ *
+ * @internal
+ */
 final class MapItemLocations {
     /**
      * @param Closure(string): string $read

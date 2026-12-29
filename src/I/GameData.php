@@ -13,7 +13,11 @@ use Slothsoft\FinalFantasy\Nes\TileSheet;
 use Slothsoft\Savegame\Build\ReadOnlyDataset;
 use SplFileInfo;
 
-/** Reads game data through the savegame manifest, then transforms it into FF I domain XML. */
+/**
+ * Reads game data through the savegame manifest, then transforms it into FF I domain XML.
+ *
+ * @internal
+ */
 final class GameData implements EquipmentCatalog {
     public const XML_NAMESPACE = 'http://schema.slothsoft.net/final-fantasy/i';
     public const US_PRG_SHA256 = NesArchiveExtractor::US_PRG_SHA256;
