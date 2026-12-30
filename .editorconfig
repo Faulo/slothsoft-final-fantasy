@@ -4,6 +4,9 @@
 # Changelog
 # =========
 #
+## [1.5.3] - 2026-12-27
+# - Add ternary formatting to PHP.
+#
 ## [1.5.2] - 2026-08-29
 # - Disabled the default maximum line length.
 #
@@ -233,7 +236,9 @@ ij_php_extends_list_wrap = off
 ij_php_for_statement_wrap = off
 ij_php_method_call_chain_wrap = off
 ij_php_method_parameters_wrap = off
-ij_php_ternary_operation_wrap = off
+ij_php_ternary_operation_wrap = split_into_lines
+ij_php_ternary_operation_signs_on_next_line = true
+ij_php_align_multiline_ternary_operation = false
 
 # Miscellaneous.
 ij_php_comma_after_last_argument = false

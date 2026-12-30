@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -34,42 +36,28 @@ jobs:
           key: ${{ matrix.os }}-php-${{ matrix.php }}-composer-${{ matrix.composer }}-${{ hashFiles('composer.json') }}
 
       - name: Install dependencies
-        shell: bash
-        run: |
-          options=(--no-interaction --no-progress "--prefer-$COMPOSER_VARIANT")
-          for delay in 10 30 0; do
-            if composer update "${options[@]}" > composer-update.log 2>&1; then
-              cat composer-update.log
-              exit 0
-            fi
-            cat composer-update.log
-            if [[ "$delay" == 0 ]] || ! grep -Eq 'HTTP(/2)? 429|rate limit|curl error (28|56)' composer-update.log; then
-              exit 1
-            fi
-            sleep "$delay"
-          done
+        run: composer update --prefer-${{ matrix.composer }} --no-interaction --no-progress
         env:
           COMPOSER_ROOT_VERSION: "dev-main"
           COMPOSER_CACHE_DIR: ${{ runner.temp }}/composer-cache
-          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
-          COMPOSER_VARIANT: ${{ matrix.composer }}
+          COMPOSER_AUTH: "{}"
 
       - name: Restore Farah Testing data
         id: farah-testing-data
         uses: actions/cache/restore@v6
         with:
           path: .data/farah-testing
-          key: farah-testing-data-v2-${{ matrix.os }}-${{ runner.arch }}
+          key: farah-testing-data-v1-${{ matrix.os }}-${{ runner.arch }}
 
       - name: Run PHPUnit
-        run: php vendor/bin/phpunit --log-junit results-${{ matrix.os }}-${{ matrix.php }}-${{ matrix.composer }}.xml
+        run: vendor/bin/phpunit --log-junit results-${{ matrix.os }}-${{ matrix.php }}-${{ matrix.composer }}.xml
 
       - name: Save Farah Testing data
         if: always() && steps.farah-testing-data.outputs.cache-hit != 'true' && hashFiles('.data/farah-testing/**/*') != ''
         uses: actions/cache/save@v6
         with:
           path: .data/farah-testing
-          key: farah-testing-data-v2-${{ matrix.os }}-${{ runner.arch }}
+          key: farah-testing-data-v1-${{ matrix.os }}-${{ runner.arch }}
 
       - name: Upload Test Results
         if: always()
