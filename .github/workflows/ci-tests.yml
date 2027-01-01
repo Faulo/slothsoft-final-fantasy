@@ -11,7 +11,7 @@ jobs:
       matrix:
         os: [ "ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025" ]
         composer: [ "lowest", "stable" ]
-        php: [ "8.2", "8.3", "8.4", "8.5" ]
+        php: [ "8.2", "8.3", "8.4", "8.5", "8.6" ]
         extensions: [ "ctype, curl, dom, fileinfo, filter, iconv, json, libxml, mbstring, pcre, phar, sockets, tokenizer, xmlwriter, xsl, zip, zlib" ]
     steps:
       - name: Checkout Repository
