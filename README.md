@@ -3,13 +3,13 @@
 A Farah module for Final Fantasy game data and save editing. It supports
 Final Fantasy I ROMs using the US NES layout and reference data for
 Final Fantasy II ROMs compatible with the Neo Demiforce and Chaos Rush data
-layout. Requires PHP 8.2 or later, `slothsoft/farah` 2.0.0-RC2 or later
-and `slothsoft/savegame` 1.7 or later. Farah 1.x is not supported.
+layout. Requires PHP 8.2 or later, `slothsoft/farah` ^2.2 and
+`slothsoft/savegame` ^2.0.
 
 ## Installation and private ROM configuration
 
 Add the Git repository to your application's Composer repositories and require
-the stable `slothsoft/final-fantasy` 2.2 release:
+`slothsoft/final-fantasy` 3.0.
 
 ```json
 {
@@ -17,7 +17,7 @@ the stable `slothsoft/final-fantasy` 2.2 release:
         {"type": "vcs", "url": "https://github.com/Faulo/slothsoft-final-fantasy"}
     ],
     "require": {
-        "slothsoft/final-fantasy": "^2.2.0"
+        "slothsoft/final-fantasy": "^3.0.0"
     }
 }
 ```
@@ -65,6 +65,10 @@ unversioned assets use the path configured through `FF1_ROM_PATH` or
 as `rom-version` and the selected PRG's digest as `rom-sha256`.
 The original US ROM remains the reference fixture. Other ROMs need the
 same table, menu graphics, and save layouts.
+
+For both titles, Farah resolves the default alias before caching the asset's
+arguments and executable. Changing the default affects the next lookup without
+a cache reset. An explicit `version` continues to select that alias.
 
 Pass `version` to the catalog, font, maps, graphics, and editor, either in the
 asset query or through an inherited Farah parameter. Host templates preserve

@@ -6,6 +6,8 @@ namespace Slothsoft\FinalFantasy;
 use DOMDocument;
 use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -40,12 +42,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         return $assets;
     }
     
-    /** @return array<array-key, array{string, string}> */
-    public static function moduleLinks(): array {
-        return (new self('testAssetHasValidLink'))->assetLinkProvider();
-    }
-    
-    /** @dataProvider moduleLinks */
+    #[DataProvider('provideAssetLinks')]
     public function testAssetHasValidLink(string $context, string $link): void {
         $rom = Configuration::getRomPath('i');
         if (($rom === null || ! is_readable($rom)) && (str_starts_with($link, '/slothsoft@final-fantasy/i/gfx/map?')
@@ -58,7 +55,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         parent::testAssetHasValidLink($context, $link);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testSpriteDirectoryIndexesListChildAssetsWithoutRom(): void {
         Configuration::setRomPath('i', null);
         foreach (['class' => 12, 'enemy' => 128] as $type => $count) {
@@ -94,7 +91,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         self::assertSame('sf1', $xpath->evaluate('string(/xs:schema/xs:annotation/xs:appinfo/ssv:info/ssv:prefix)'));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testSpellDataResolvesWithSourcesForIneffectiveSpells(): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
         self::assertSame('/i/api/data', (string) Module::resolveToAsset($url)->getUrlPath());
@@ -111,7 +108,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testCatalogResolvesRomAbilitiesAndTheirEffects(): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
         self::assertSame('/i/api/data', (string) Module::resolveToAsset($url)->getUrlPath());
@@ -132,7 +129,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         self::assertSame('Deals 68-136 Poison, Stone damage to each party member.', $xpath->evaluate('string(//sf1:ability[@id="16"][@name="POISON"]/sf1:effect-description/sf1:line)'));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testCatalogResolvesEnemyStatsAndOrderedSpellbooks(): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
         self::assertSame('/i/api/data', (string) Module::resolveToAsset($url)->getUrlPath());
@@ -162,7 +159,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         self::assertSame(4.0, $xpath->evaluate('count(//sf1:enemy[@name="FrWOLF"]/sf1:ability-ref[@id="0"])'));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testDataWithoutConfiguredRomResolvesToValidUnavailableDocument(): void {
         Configuration::setRomPath('i', null);
         $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/data');
@@ -174,7 +171,7 @@ final class AssetsModuleTest extends AbstractModuleTest {
         self::assertSame(0.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:weapons)'));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testUtilityExampleResolvesWithoutPrivateRom(): void {
         Configuration::setRomPath('i', null);
         $url = FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/examples/panels');

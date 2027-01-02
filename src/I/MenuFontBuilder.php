@@ -7,18 +7,19 @@ use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\RomOutputCache;
-use Slothsoft\FinalFantasy\VersionParameters;
 
 /** @internal */
 final class MenuFontBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $version = VersionParameters::resolve($args);
+        assert($typedArgs instanceof AssetArguments);
+        $version = $typedArgs->get('version');
         // The font name contains the alias, so aliases of one ROM need separate cache entries.
         [$cacheName, $fileName] = $version === null
             ? ['final-fantasy-i.ttf', 'final-fantasy-i.ttf']

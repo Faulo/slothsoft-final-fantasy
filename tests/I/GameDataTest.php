@@ -7,6 +7,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\FinalFantasy\SaveRepository;
 use Slothsoft\FinalFantasy\XmlElements;
@@ -18,7 +19,7 @@ use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveExtractor;
 use SplFileInfo;
 use XSLTProcessor;
 
-/** @covers \Slothsoft\FinalFantasy\I\GameData */
+#[CoversClass(GameData::class)]
 final class GameDataTest extends TestCase {
     public function testManifestReadsPointersTablesAndImplementedEffectsFromSyntheticPrg(): void {
         $prg = str_repeat("\0", 0x40000);

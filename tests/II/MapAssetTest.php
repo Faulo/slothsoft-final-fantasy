@@ -5,13 +5,14 @@ namespace Slothsoft\FinalFantasy\II;
 
 use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\UnpackHelper;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class MapAssetTest extends TestCase {
     use UnpackHelper;
     

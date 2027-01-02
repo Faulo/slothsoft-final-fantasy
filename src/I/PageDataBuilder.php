@@ -12,6 +12,7 @@ use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
@@ -20,7 +21,6 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuil
 use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\RomOutputCache;
 use Slothsoft\FinalFantasy\SaveRepository;
-use Slothsoft\FinalFantasy\VersionParameters;
 
 /**
  * ROM-backed reference data and persistent private equipment editing.
@@ -34,7 +34,8 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
     
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $version = VersionParameters::resolve($args);
+        assert($typedArgs instanceof AssetArguments);
+        $version = $typedArgs->get('version');
         $isEditor = (string) $context->getUrlPath() === '/i/api/editor';
         $document = new DOMDocument('1.0', 'UTF-8');
         $root = $document->createElementNS(self::NS, 'sf1:final-fantasy');
@@ -73,7 +74,7 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
                     $root->setAttribute('rom-version', $version);
                 }
                 if ($isEditor) {
-                    $user = $_GET['user'] ?? $args->get('user', '');
+                    $user = $_GET['user'] ?? $typedArgs->get('user');
                     if (! is_string($user)) {
                         throw new InvalidArgumentException('Invalid save user ID.');
                     }
@@ -210,7 +211,9 @@ final class PageDataBuilder implements ExecutableBuilderStrategyInterface {
                     $slot = $this->appendText($group, 'slot', '');
                     $slot->setAttribute('index', (string) $index);
                     $slot->setAttribute('id', (string) $item['id']);
-                    $slot->setAttribute('equipped', $item['equipped'] ? '1' : '0');
+                    $slot->setAttribute('equipped', $item['equipped']
+                        ? '1'
+                        : '0');
                 }
             }
         }

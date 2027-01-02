@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\Nes;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PrgArchiveExtractorTest extends TestCase {
@@ -24,7 +25,7 @@ final class PrgArchiveExtractorTest extends TestCase {
         yield 'trailing data' => [self::header(16, 0, 0) . $prg . "\0"];
     }
     
-    /** @dataProvider invalidRoms */
+    #[DataProvider('invalidRoms')]
     public function testRejectsOtherContainers(string $rom): void {
         $this->expectException(InvalidArgumentException::class);
         PrgArchiveExtractor::extractPrg($rom);

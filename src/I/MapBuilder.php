@@ -7,13 +7,13 @@ use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileWriterResultBuilder;
 use Slothsoft\FinalFantasy\RomOutputCache;
-use Slothsoft\FinalFantasy\VersionParameters;
 
 /**
  * Converts the configured ROM's map graphics to an opaque PNG on demand.
@@ -22,8 +22,9 @@ use Slothsoft\FinalFantasy\VersionParameters;
  */
 final class MapBuilder implements ExecutableBuilderStrategyInterface {
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $version = VersionParameters::resolve($args);
-        $id = (string) $args->get('map', 'world');
+        assert($typedArgs instanceof AssetArguments);
+        $version = $typedArgs->get('version');
+        $id = (string) $typedArgs->get('map');
         if ($id !== 'world' && ! preg_match('/^(?:[0-9]|[1-5][0-9]|60)$/D', $id)) {
             throw new HttpStatusException('Choose world or a map ID from 0 to 60.', 400);
         }

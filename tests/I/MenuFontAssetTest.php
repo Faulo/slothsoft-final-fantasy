@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -11,7 +12,7 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class MenuFontAssetTest extends TestCase {
     public function testFontAssetResolvesFromConfiguredRom(): void {
         $path = Configuration::getRomPath('i');

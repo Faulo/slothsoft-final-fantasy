@@ -6,6 +6,8 @@ namespace Slothsoft\FinalFantasy;
 use DOMDocument;
 use GuzzleHttp\Psr7\ServerRequest;
 use GuzzleHttp\Psr7\Utils;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
@@ -17,7 +19,7 @@ use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\I\GameData;
 use Slothsoft\FinalFantasy\I\NesArchiveExtractor;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class RomOutputCacheTest extends TestCase {
     private string $cacheDirectory;
     
@@ -57,9 +59,9 @@ final class RomOutputCacheTest extends TestCase {
     }
     
     /**
-     * @dataProvider cachedAssets
      * @param list<array{string, array<string, string>, string}> $assets
      */
+    #[DataProvider('cachedAssets')]
     public function testWarmRequestsUseFinishedFilesAndKeepHttpValidators(array $assets): void {
         $cold = [];
         foreach ($assets as [$path, $query]) {

@@ -5,13 +5,14 @@ namespace Slothsoft\FinalFantasy\II;
 
 use DOMXPath;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FinalFantasy\SaveRepository;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class SaveTest extends TestCase {
     public function testChangingOneSlotPreservesTheOtherBatteryBytes(): void {
         $contents = self::fixture();

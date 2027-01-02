@@ -7,18 +7,35 @@ use DOMElement;
 use DOMException;
 use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\UnpackHelper;
 use Slothsoft\FinalFantasy\XmlElements;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class CatalogTest extends TestCase {
     use UnpackHelper;
+    
+    public function testDefaultAliasParticipatesInArgumentAndExecutableCaching(): void {
+        $asset = Module::resolveToAsset(FarahUrl::createFromReference('farah://slothsoft@final-fantasy/ii/api/data'));
+        $explicit = FarahUrlArguments::createFromValueList(['version' => 'NeoDemiforce']);
+        $original = $asset->bindArguments();
+        self::assertSame($original, $asset->bindArguments($explicit));
+        $catalog = $asset->lookupExecutable();
+        self::assertSame($catalog, $asset->lookupExecutable($explicit));
+        
+        Configuration::setDefaultRomVersion('ChaosRush');
+        self::assertNotSame($original, $asset->bindArguments());
+        self::assertNotSame($catalog, $asset->lookupExecutable());
+        self::assertSame('ChaosRush', $asset->lookupExecutable()->getUrlArguments()->get('version'));
+        self::assertSame($catalog, $asset->lookupExecutable($explicit));
+    }
     
     public function testBothEditionsResolveInOneProcess(): void {
         foreach ([
@@ -42,9 +59,15 @@ final class CatalogTest extends TestCase {
             self::assertNotFalse($diamondPieces);
             self::assertSame(2, $diamondPieces->length);
             self::assertSame("\u{E0CA}Diamond", $xpath->evaluate('string(' . $diamond . '[@defense="43"][@evasion-penalty="47"]/@name)'));
-            self::assertSame($version === 'ChaosRush' ? "\u{E0D0}Diamond" : "\u{E0CA}Diamond", $xpath->evaluate('string(' . $diamond . '[@defense="43"][@evasion-penalty="5"]/@name)'));
-            $clothes = $version === 'ChaosRush' ? "\u{E0CA}Clothes" : 'Clothes';
-            $ribbon = $version === 'ChaosRush' ? "\u{E0CB}Ribbon" : 'Ribbon';
+            self::assertSame($version === 'ChaosRush'
+                ? "\u{E0D0}Diamond"
+                : "\u{E0CA}Diamond", $xpath->evaluate('string(' . $diamond . '[@defense="43"][@evasion-penalty="5"]/@name)'));
+            $clothes = $version === 'ChaosRush'
+                ? "\u{E0CA}Clothes"
+                : 'Clothes';
+            $ribbon = $version === 'ChaosRush'
+                ? "\u{E0CB}Ribbon"
+                : 'Ribbon';
             self::assertSame(1.0, $xpath->evaluate('count(//sf2:piece[@kind="body"][@name="' . $clothes . '"][@price="10"][@defense="1"][@evasion-penalty="5"][@spell-penalty="2"][@magic-defense="5"][@magic-evasion-bonus="0"][@resist-mask="0"])'));
             self::assertSame(1.0, $xpath->evaluate('count(//sf2:piece[@kind="head"][@name="' . $ribbon . '"][@defense="10"][@magic-evasion-bonus="21"][@resist-mask="255"])'));
             self::assertSame(1.0, $xpath->evaluate("count(//sf2:piece[@kind='head'][@name='\u{E0CB}Leather'][@defense='1'][@evasion-penalty='2'])"));
@@ -164,10 +187,14 @@ final class CatalogTest extends TestCase {
             self::assertSame('image/png', explode(';', $response->getHeaderLine('content-type'))[0]);
             $png = (string) $response->getBody();
             $chaos = $version === 'ChaosRush';
-            self::assertSame(['width' => 24, 'height' => $chaos ? 96 : 88], self::unpack('Nwidth/Nheight', substr($png, 16, 8)));
+            self::assertSame(['width' => 24, 'height' => $chaos
+                ? 96
+                : 88], self::unpack('Nwidth/Nheight', substr($png, 16, 8)));
             $pixels = self::pngScanlines($png);
             $armorFirstRow = substr($pixels, 7 * 8 * 25 + 1, 24);
-            self::assertSame($chaos ? [2, 2, 4] : [0, 0, 0], [
+            self::assertSame($chaos
+                ? [2, 2, 4]
+                : [0, 0, 0], [
                 substr_count(substr($armorFirstRow, 0, 8), "\1"),
                 substr_count(substr($armorFirstRow, 8, 8), "\1"),
                 substr_count(substr($armorFirstRow, 16, 8), "\1"),
@@ -285,7 +312,9 @@ final class CatalogTest extends TestCase {
         self::assertNotNull($source);
         $rom = file_get_contents($source);
         self::assertNotFalse($rom);
-        $header = 16 + ((ord($rom[6]) & 4) !== 0 ? 512 : 0);
+        $header = 16 + ((ord($rom[6]) & 4) !== 0
+                ? 512
+                : 0);
         // Change the first tile of the pair used in LegEater from a to o.
         $rom[$header + 0x3EEE2 + (0x52 - 0x3B)] = "\xB2";
         $path = tempnam(sys_get_temp_dir(), 'ff2-rom-');

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2027-01-02
+
 ### Added
 
 - Let hosts select Final Fantasy I ROMs by alias across the catalog, graphics,
@@ -32,9 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Require Farah and Farah Testing 2.0.0-RC2 or later. Farah 1.x and
-  2.0.0-RC1 are no longer supported. Asset builders implement Farah 2's
-  `ExecutableBuilderStrategyInterface` and require its typed asset arguments.
+- Require Farah ^2.2 and Savegame ^2.0. Asset builders now read the arguments
+  bound by Farah. The test suite uses Farah Testing ^2.0 and PHPUnit 10–13.
 - `Configuration` is the only public PHP API. All other classes are marked
   `@internal`. `I\XmlElements`, `I\SaveRepository`, `I\RomOutputCache`,
   `I\MenuFont::encode()`, `I\NesSpriteSheet::toTileStrip()`, `toTileGrid()`
@@ -57,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Resolve the default ROM alias before Farah caches arguments and executables.
+  Changing the default now takes effect on the next lookup for either game.
 - Match Final Fantasy II armor stats to their item names and include the
   leather headgear entry. Report magic evasion bonuses relative to an empty slot.
 
@@ -166,7 +169,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PHPStan level 8 validation, cross-platform PHP integration tests and browser
   checks for the utility contract, with optional private-ROM integration tests.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.2.1...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/3.0.0...HEAD
+[3.0.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.2.1...3.0.0
 [2.2.1]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.2.0...2.2.1
 [2.2.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.0.0...2.1.0

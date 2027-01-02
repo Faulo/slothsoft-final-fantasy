@@ -4,10 +4,12 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\FinalFantasy\UnpackHelper;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class SaveTest extends TestCase {
     use UnpackHelper;
     
@@ -191,9 +193,9 @@ final class SaveTest extends TestCase {
     }
     
     /**
-     * @dataProvider invalidUpdates
      * @param array<array-key, mixed> $updates
      */
+    #[DataProvider('invalidUpdates')]
     public function testRejectsInvalidEquipmentEdits(array $updates): void {
         $this->expectException(InvalidArgumentException::class);
         (new Save($this->fixture()))->withEquipment($updates, $this->catalog());
@@ -222,7 +224,7 @@ final class SaveTest extends TestCase {
         ];
     }
     
-    /** @dataProvider invalidSaves */
+    #[DataProvider('invalidSaves')]
     public function testRejectsInvalidSaves(string $kind): void {
         $bytes = $this->fixture();
         if ($kind === 'length') {

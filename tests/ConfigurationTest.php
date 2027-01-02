@@ -4,14 +4,15 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
 
-/**
- * @covers \Slothsoft\FinalFantasy\Configuration
- * @runTestsInSeparateProcesses
- */
+#[CoversClass(Configuration::class)]
+#[RunTestsInSeparateProcesses]
 final class ConfigurationTest extends TestCase {
     public function testRomLocationCanBeConfiguredAndCleared(): void {
         Configuration::setRomPath('i', null);
@@ -22,10 +23,7 @@ final class ConfigurationTest extends TestCase {
         self::assertNull(Configuration::getRomPath('i'));
     }
     
-    /**
-     * @dataProvider environmentRomPaths
-     * @runInSeparateProcess
-     */
+    #[DataProvider('environmentRomPaths')]
     public function testBootstrapConfiguresRomFromEnvironment(string $expectedPath): void {
         Configuration::setRomPath('i', null);
         self::assertTrue(putenv('FF1_ROM_PATH=' . $expectedPath));
@@ -43,7 +41,6 @@ final class ConfigurationTest extends TestCase {
         ];
     }
     
-    /** @runInSeparateProcess */
     public function testBootstrapKeepsConfiguredPathWhenEnvironmentVariableIsUnset(): void {
         $expectedPath = '/private/Final Fantasy (USA).nes';
         Configuration::setRomPath('i', $expectedPath);
@@ -80,9 +77,9 @@ final class ConfigurationTest extends TestCase {
     }
     
     /**
-     * @dataProvider invalidZipEntries
      * @param array<string, string> $entries
      */
+    #[DataProvider('invalidZipEntries')]
     public function testRejectsUnsupportedZipContents(array $entries): void {
         $archive = $this->zip($entries);
         $this->expectException(InvalidArgumentException::class);

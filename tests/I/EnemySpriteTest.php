@@ -5,6 +5,7 @@ namespace Slothsoft\FinalFantasy\I;
 
 use Exception;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -13,7 +14,7 @@ use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\UnpackHelper;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class EnemySpriteTest extends TestCase {
     use UnpackHelper;
     

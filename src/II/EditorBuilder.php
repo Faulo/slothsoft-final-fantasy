@@ -12,6 +12,7 @@ use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
@@ -26,7 +27,8 @@ use SplFileInfo;
 final class EditorBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $requested = VersionParameters::resolve($args);
+        assert($typedArgs instanceof AssetArguments);
+        $requested = $typedArgs->get('version');
         $version = $requested ?? '';
         try {
             $catalog = new Catalog(new SplFileInfo(Configuration::requireRomPath('ii', $requested)), $version);
@@ -40,7 +42,7 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
         assert($root instanceof DOMElement);
         $editor = XmlElements::append($root, 'editor');
         try {
-            $user = $_GET['user'] ?? $args->get('user', '');
+            $user = $_GET['user'] ?? $typedArgs->get('user');
             if (! is_string($user)) {
                 throw new InvalidArgumentException('Invalid save user ID.');
             }
@@ -50,7 +52,7 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
                 ServerEnvironment::getDataDirectory() . '/slothsoft/final-fantasy/ii/versions/' . hash('sha256', $version) . '/users',
                 Save::validate(...),
             );
-            $this->process($catalog, $document, $editor, $repository, $user, $args);
+            $this->process($catalog, $document, $editor, $repository, $user, $typedArgs->get('slot'));
         } catch (InvalidArgumentException $exception) {
             XmlElements::append($editor, 'error')->textContent = $exception->getMessage();
         } catch (RuntimeException $exception) {
@@ -66,10 +68,12 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
      * @throws DOMException
      * @throws HttpDownloadAssetException
      */
-    private function process(Catalog $catalog, DOMDocument $document, DOMElement $editor, SaveRepository $repository, string $user, FarahUrlArguments $args): void {
+    private function process(Catalog $catalog, DOMDocument $document, DOMElement $editor, SaveRepository $repository, string $user, string $requestedSlot): void {
         $contents = $repository->load($user);
-        $save = $contents === null ? null : new Save($contents);
-        $selected = $_GET['slot'] ?? $args->get('slot', '');
+        $save = $contents === null
+            ? null
+            : new Save($contents);
+        $selected = $_GET['slot'] ?? $requestedSlot;
         try {
             if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $action = $_POST['ff-action'] ?? '';
@@ -145,7 +149,9 @@ final class EditorBuilder implements ExecutableBuilderStrategyInterface {
                 if ($node->getAttribute('kind') === 'unarmed') {
                     continue;
                 }
-                $id = (int) $node->getAttribute($element === 'spell' ? 'tome-id' : 'id');
+                $id = (int) $node->getAttribute($element === 'spell'
+                    ? 'tome-id'
+                    : 'id');
                 $items[$id] = match ($element) {
                     'weapon', 'shield' => $element,
                     'spell' => 'tome',

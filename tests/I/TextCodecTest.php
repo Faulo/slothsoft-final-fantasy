@@ -4,9 +4,10 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/** @covers \Slothsoft\FinalFantasy\I\TextCodec */
+#[CoversClass(TextCodec::class)]
 final class TextCodecTest extends TestCase {
     
     public function testDecodesOriginalSpellingAndCase(): void {

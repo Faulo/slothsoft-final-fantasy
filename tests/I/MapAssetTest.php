@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -11,7 +13,7 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class MapAssetTest extends TestCase {
     public function testMapAssetsResolveToDistinctPngImages(): void {
         $path = Configuration::getRomPath('i');
@@ -29,7 +31,9 @@ final class MapAssetTest extends TestCase {
             $png = (string) $response->getBody();
             $info = getimagesizefromstring($png);
             self::assertIsArray($info);
-            $size = $map === 'world' ? 4096 : 1024;
+            $size = $map === 'world'
+                ? 4096
+                : 1024;
             self::assertSame([$size, $size, IMAGETYPE_PNG], array_slice($info, 0, 3));
             $hashes[] = hash('sha256', $png);
         }
@@ -46,7 +50,7 @@ final class MapAssetTest extends TestCase {
         Module::resolveToFileWriter($url);
     }
     
-    /** @dataProvider invalidMaps */
+    #[DataProvider('invalidMaps')]
     public function testRejectsInvalidMap(string $map): void {
         $this->expectException(HttpStatusException::class);
         $this->expectExceptionCode(400);

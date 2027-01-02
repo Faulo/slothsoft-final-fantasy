@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\Nes\MapRenderer;
@@ -17,7 +18,7 @@ final class MapGraphicsTest extends TestCase {
         self::assertSame(str_repeat("\x7E", 256), MapRenderer::decompress("\xFE\0\xFF", 256));
     }
     
-    /** @dataProvider malformedLayouts */
+    #[DataProvider('malformedLayouts')]
     public function testRejectsMalformedLayout(string $data, int $size): void {
         $this->expectException(InvalidArgumentException::class);
         MapRenderer::decompress($data, $size);
@@ -54,7 +55,9 @@ final class MapGraphicsTest extends TestCase {
             $png = $game->getMap($id);
             $info = getimagesizefromstring($png);
             self::assertIsArray($info, $id);
-            $size = $id === 'world' ? 4096 : 1024;
+            $size = $id === 'world'
+                ? 4096
+                : 1024;
             self::assertSame([$size, $size, IMAGETYPE_PNG], array_slice($info, 0, 3), $id);
             $hashes[] = hash('sha256', $png);
         }

@@ -4,11 +4,12 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\II;
 
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class EnemyGraphicsTest extends TestCase {
     public function testBothEditionsRenderEveryEnemy(): void {
         foreach (['NeoDemiforce', 'ChaosRush'] as $version) {

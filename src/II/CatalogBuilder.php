@@ -10,6 +10,7 @@ use RuntimeException;
 use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
@@ -23,14 +24,15 @@ use SplFileInfo;
 final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
     /** @throws DOMException */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $version = VersionParameters::resolve($args);
+        assert($typedArgs instanceof AssetArguments);
+        $version = $typedArgs->get('version');
         $configured = $version !== null && Configuration::getRomPath('ii', $version) !== null;
         $asset = (string) $context->getUrlPath();
         $glyphId = null;
         $transparent = false;
         if ($asset === '/ii/gfx/menu') {
-            $id = $args->get('id');
-            $background = $args->get('transparent');
+            $id = $typedArgs->get('id');
+            $background = $typedArgs->get('transparent');
             if (is_string($id) && preg_match('/^0x[0-9a-f]{2}$/iD', $id) === 1) {
                 $glyphId = (int) hexdec(substr($id, 2));
             } elseif (is_string($id) && preg_match('/^[1-9][0-9]{0,2}$/D', $id) === 1) {
@@ -53,7 +55,9 @@ final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
             $alias = hash('sha256', $version);
             if ($glyphId !== null) {
                 $glyph = $glyphId;
-                $cacheName = "menu-$glyph-" . ($transparent ? 'transparent' : 'opaque') . '.png';
+                $cacheName = "menu-$glyph-" . ($transparent
+                        ? 'transparent'
+                        : 'opaque') . '.png';
                 $fileName = "menu-$fileVersion-$glyph.png";
                 $generate = static fn(string $rom): string => $catalog($rom)->menuGlyph($glyph, $transparent);
             } elseif ($asset === '/ii/font') {
@@ -76,7 +80,9 @@ final class CatalogBuilder implements ExecutableBuilderStrategyInterface {
             return new ExecutableStrategies(new FileWriterResultBuilder($cache->get($cacheName, $generate), $fileName));
         } catch (InvalidArgumentException|RuntimeException $exception) {
             if ($asset !== '/ii/api/data') {
-                $message = $asset === '/ii/font' ? 'The menu font is currently unavailable.' : 'The menu graphics are currently unavailable.';
+                $message = $asset === '/ii/font'
+                    ? 'The menu font is currently unavailable.'
+                    : 'The menu graphics are currently unavailable.';
                 throw new HttpStatusException($message, 503);
             }
             $document = Catalog::createDocument($version ?? '');

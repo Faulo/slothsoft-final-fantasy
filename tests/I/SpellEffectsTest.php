@@ -5,11 +5,13 @@ namespace Slothsoft\FinalFantasy\I;
 
 use DOMDocument;
 use DOMElement;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** @covers \Slothsoft\FinalFantasy\I\SpellEffects */
+#[CoversClass(SpellEffects::class)]
 final class SpellEffectsTest extends TestCase {
-    /** @dataProvider effects */
+    #[DataProvider('effects')]
     public function testImplementedEffects(int $effect, int $power, int $element, int $target, string $expected): void {
         $spell = $this->element(['id' => 5, 'effect' => $effect, 'effectivity' => $power, 'element-mask' => $element, 'target' => $target, 'hit' => 24]);
         $rules = $this->element(['base-hit' => 148, 'hp-limit' => 300]);

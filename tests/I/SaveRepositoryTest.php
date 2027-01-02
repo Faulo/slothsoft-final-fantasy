@@ -4,10 +4,11 @@ declare(strict_types = 1);
 namespace Slothsoft\FinalFantasy\I;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\FinalFantasy\SaveRepository;
 
-/** @covers \Slothsoft\FinalFantasy\I\SaveRepository */
+#[CoversClass(SaveRepository::class)]
 final class SaveRepositoryTest extends TestCase {
     public function testPersistenceIsolationAndRejectedUpload(): void {
         $directory = temp_dir('ff-repository');

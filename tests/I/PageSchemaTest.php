@@ -6,6 +6,8 @@ namespace Slothsoft\FinalFantasy\I;
 use DOMDocument;
 use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -14,7 +16,7 @@ use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\SaveRepository;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class PageSchemaTest extends TestCase {
     
     public function testUnavailableDocumentMatchesSchema(): void {
@@ -101,7 +103,7 @@ final class PageSchemaTest extends TestCase {
         return Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://slothsoft@final-fantasy/i/api/' . $path))->toDocument();
     }
     
-    /** @dataProvider previews */
+    #[DataProvider('previews')]
     public function testPreviewDoesNotWriteSave(bool $stored, bool $valid): void {
         $this->requireRom();
         $path = Configuration::getRomPath('i');
@@ -127,19 +129,31 @@ final class PageSchemaTest extends TestCase {
                 }
             }
         }
-        $equipment[0]['weapons'][0] = ['id' => $valid ? (string) $weapon['id'] : '41', 'equipped' => '1'];
+        $equipment[0]['weapons'][0] = ['id' => $valid
+            ? (string) $weapon['id']
+            : '41', 'equipped' => '1'];
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_GET = ['user' => $user];
         $_POST = ['ff-action' => 'preview', 'equipment' => $equipment];
         $document = $this->loadApi('editor');
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
-        self::assertSame($valid ? 0.0 : 1.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:error)'));
+        self::assertSame($valid
+            ? 0.0
+            : 1.0, $xpath->evaluate('count(/sf1:final-fantasy/sf1:error)'));
         $stats = $characters[0]['stats'];
-        self::assertSame((string) ($valid ? ($stats['damage'] + $weapon['damage']) & 255 : $stats['damage']), $xpath->evaluate('string(//sf1:character[@index="0"]/sf1:stats/@damage)'));
-        self::assertSame((string) ($valid ? ($stats['hit'] + $weapon['hit']) & 255 : $stats['hit']), $xpath->evaluate('string(//sf1:character[@index="0"]/sf1:stats/@hit)'));
-        self::assertSame($stored ? $contents : null, $repository->load($user));
-        self::assertSame($stored ? 946684800 : null, $repository->getModifiedTime($user));
+        self::assertSame((string) ($valid
+            ? ($stats['damage'] + $weapon['damage']) & 255
+            : $stats['damage']), $xpath->evaluate('string(//sf1:character[@index="0"]/sf1:stats/@damage)'));
+        self::assertSame((string) ($valid
+            ? ($stats['hit'] + $weapon['hit']) & 255
+            : $stats['hit']), $xpath->evaluate('string(//sf1:character[@index="0"]/sf1:stats/@hit)'));
+        self::assertSame($stored
+            ? $contents
+            : null, $repository->load($user));
+        self::assertSame($stored
+            ? 946684800
+            : null, $repository->getModifiedTime($user));
         $this->validate($document);
     }
     

@@ -6,6 +6,7 @@ namespace Slothsoft\FinalFantasy\I;
 use DOMDocument;
 use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Slothsoft\Core\ServerEnvironment;
@@ -15,7 +16,7 @@ use Slothsoft\FinalFantasy\Configuration;
 use Slothsoft\FinalFantasy\SaveRepository;
 use Slothsoft\FinalFantasy\UnpackHelper;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class RomVersionTest extends TestCase {
     use UnpackHelper;
     
@@ -24,7 +25,9 @@ final class RomVersionTest extends TestCase {
         self::assertNotNull($original);
         $rom = file_get_contents($original);
         self::assertIsString($rom);
-        $header = 16 + ((ord($rom[6]) & 4) !== 0 ? 512 : 0);
+        $header = 16 + ((ord($rom[6]) & 4) !== 0
+                ? 512
+                : 0);
         $rom[$header + 0x30000 + 14 * 8 + 1] = chr(17); // Falchon's damage.
         $glyph = $header + 0x24800 + 10 * 16; // Capital A in the menu font.
         $row = chr((ord($rom[$glyph]) & ord($rom[$glyph + 8])) ^ 0xFF);
@@ -45,7 +48,9 @@ final class RomVersionTest extends TestCase {
             $xpath->registerNamespace('sf1', GameData::XML_NAMESPACE);
             self::assertSame($alias, $xpath->evaluate('string(/*/@rom-version)'));
             self::assertSame((string) $damage, $xpath->evaluate('string(//sf1:weapon[@id="15"]/@damage)'));
-            self::assertSame($alias === 'US' ? GameData::US_PRG_SHA256 : hash('sha256', substr($rom, $header)),
+            self::assertSame($alias === 'US'
+                ? GameData::US_PRG_SHA256
+                : hash('sha256', substr($rom, $header)),
                 $xpath->evaluate('string(/*/@rom-sha256)'));
         }
         
@@ -72,7 +77,6 @@ final class RomVersionTest extends TestCase {
         self::assertStringContainsString('i/gfx/cursor?version=Test%20Copy', $css);
         
         Configuration::setDefaultRomVersion('Test Copy', 'i');
-        Module::clearAllCachedAssets();
         self::assertSame($variantFont, (string) $this->request('font')->getBody());
         self::assertSame('NeoDemiforce', Configuration::getDefaultRomVersion());
     }
