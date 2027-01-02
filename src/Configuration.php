@@ -6,6 +6,7 @@ namespace Slothsoft\FinalFantasy;
 use InvalidArgumentException;
 use RuntimeException;
 use Slothsoft\Core\ServerEnvironment;
+use Slothsoft\Farah\Module\Module;
 use Slothsoft\FinalFantasy\Nes\PrgArchiveExtractor;
 use ZipArchive;
 
@@ -14,17 +15,17 @@ use ZipArchive;
  * This is the package's public PHP API. All other classes are internal.
  */
 final class Configuration {
-    /** @var array<string, string> */
+    /** @var array<string, ?string> Explicit nulls clear YAML settings. */
     private static array $romPaths = [];
     
-    /** @var array<string, string> */
+    /** @var array<string, ?string> */
     private static array $defaultRomVersions = [];
     
     /** Accept a plain ROM or a ZIP containing exactly one .nes file. */
     public static function setRomPath(string $title, ?string $path, ?string $version = null): void {
         $key = self::romKey($title, $version);
         if ($path === null) {
-            unset(self::$romPaths[$key]);
+            self::$romPaths[$key] = null;
         } elseif ($path === '') {
             throw new InvalidArgumentException('The ROM path must not be empty. Use null to clear it.');
         } else {
@@ -35,7 +36,21 @@ final class Configuration {
     
     /** Return the plain ROM path, using a cached copy for ZIP sources. */
     public static function getRomPath(string $title, ?string $version = null): ?string {
-        return self::$romPaths[self::romKey($title, $version)] ?? null;
+        self::loadSettings();
+        if ($title === 'i' && $version === null && ! array_key_exists('i', self::$romPaths)) {
+            $version = self::$defaultRomVersions['i'] ?? null;
+        }
+        $key = self::romKey($title, $version);
+        $path = self::$romPaths[$key] ?? null;
+        if ($path !== null && strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'zip') {
+            try {
+                self::$romPaths[$key] = self::unpackRom($path, $title);
+            } catch (InvalidArgumentException|RuntimeException $exception) {
+                error_log("Final Fantasy $key: " . $exception->getMessage());
+                self::$romPaths[$key] = null;
+            }
+        }
+        return self::$romPaths[$key] ?? null;
     }
     
     /**
@@ -55,11 +70,7 @@ final class Configuration {
     /** Select a host-configured alias for requests without a version. */
     public static function setDefaultRomVersion(?string $version, string $title = 'ii'): void {
         self::romKey($title, $version ?? 'default');
-        if ($version === null) {
-            unset(self::$defaultRomVersions[$title]);
-        } else {
-            self::$defaultRomVersions[$title] = $version;
-        }
+        self::$defaultRomVersions[$title] = $version;
     }
     
     /**
@@ -74,15 +85,17 @@ final class Configuration {
     }
     
     public static function getDefaultRomVersion(string $title = 'ii'): ?string {
+        self::loadSettings();
         return self::$defaultRomVersions[$title] ?? null;
     }
     
     /** @return list<string> Configured aliases for the given title. */
     public static function getRomVersions(string $title = 'ii'): array {
+        self::loadSettings();
         $prefix = "$title/";
         $versions = [];
-        foreach (array_keys(self::$romPaths) as $key) {
-            if (str_starts_with($key, $prefix)) {
+        foreach (self::$romPaths as $key => $path) {
+            if ($path !== null && str_starts_with($key, $prefix)) {
                 $versions[] = substr($key, strlen($prefix));
             }
         }
@@ -93,6 +106,42 @@ final class Configuration {
         return preg_match('/\A[^\x00-\x1F\x7F\x{FFFE}\x{FFFF}]+\z/u', $version) === 1;
     }
     
+    /** Wait until the host has registered its module and configured its data directory. */
+    private static function loadSettings(): void {
+        static $loaded = false;
+        if ($loaded) {
+            return;
+        }
+        foreach (['i', 'ii'] as $title) {
+            $settings = Module::getConfig("slothsoft.final-fantasy.$title");
+            if (! is_array($settings['roms'] ?? null)) {
+                throw new InvalidArgumentException("Expected a mapping of ROM aliases for Final Fantasy $title.");
+            }
+            $default = $settings['defaultVersion'] ?? null;
+            if ($default !== null && ! is_string($default)) {
+                throw new InvalidArgumentException("Expected a default ROM alias for Final Fantasy $title.");
+            }
+            if ($default !== null && ! array_key_exists($title, self::$defaultRomVersions)) {
+                self::setDefaultRomVersion($default, $title);
+            }
+            foreach ($settings['roms'] as $alias => $filename) {
+                $version = (string) $alias;
+                $key = self::romKey($title, $version);
+                if (array_key_exists($key, self::$romPaths)) {
+                    continue;
+                }
+                if (! is_string($filename) || ! preg_match('~\A[^/\\\\:\x00]+\.(nes|zip)\z~i', $filename)) {
+                    throw new InvalidArgumentException("Expected a private .nes or .zip filename for $key.");
+                }
+                $path = ServerEnvironment::getDataDirectory() . DIRECTORY_SEPARATOR . 'private' . DIRECTORY_SEPARATOR . $filename;
+                if (is_file($path) && is_readable($path)) {
+                    self::$romPaths[$key] = $path;
+                }
+            }
+        }
+        $loaded = true;
+    }
+
     private static function unpackRom(string $path, string $title): string {
         $digest = @hash_file('sha256', $path);
         if ($digest === false) {

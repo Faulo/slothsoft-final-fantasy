@@ -50,7 +50,7 @@
     ],
     "extra": {
         "branch-alias": {
-            "dev-main": "3.0.x-dev"
+            "dev-main": "3.1.x-dev"
         }
     },
     "homepage": "http://farah.slothsoft.net/modules/final-fantasy"

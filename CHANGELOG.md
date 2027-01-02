@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2027-01-02
+
+### Added
+
+- Configure private ROM filenames and default versions for Final Fantasy I
+  and II in a site's `assets/config.yaml`. Existing PHP settings take precedence.
+  Each configured ZIP is unpacked on the first request for that ROM.
+
 ## [3.0.0] - 2027-01-02
 
 ### Added
@@ -169,7 +177,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PHPStan level 8 validation, cross-platform PHP integration tests and browser
   checks for the utility contract, with optional private-ROM integration tests.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/3.0.0...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-final-fantasy/compare/3.1.0...HEAD
+[3.1.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/3.0.0...3.1.0
 [3.0.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.2.1...3.0.0
 [2.2.1]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.2.0...2.2.1
 [2.2.0]: https://github.com/Faulo/slothsoft-final-fantasy/compare/2.1.0...2.2.0

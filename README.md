@@ -8,23 +8,34 @@ layout. Requires PHP 8.2 or later, `slothsoft/farah` ^2.2 and
 
 ## Installation and private ROM configuration
 
-Add the Git repository to your application's Composer repositories and require
-`slothsoft/final-fantasy` 3.0.
+Install the package with `composer require slothsoft/final-fantasy:^3.1`.
+Place private files under `private/` in the site's Farah data directory,
+typically `data/private/`. Register the aliases in the site's `assets/config.yaml`.
 
-```json
-{
-    "repositories": [
-        {"type": "vcs", "url": "https://github.com/Faulo/slothsoft-final-fantasy"}
-    ],
-    "require": {
-        "slothsoft/final-fantasy": "^3.0.0"
-    }
-}
+```yaml
+slothsoft:
+  final-fantasy:
+    i:
+      defaultVersion: US
+      roms:
+        US: final-fantasy-i-us.nes
+    ii:
+      defaultVersion: NeoDemiforce
+      roms:
+        NeoDemiforce: ff2-demiforce.zip
+        ChaosRush: ff2-chaosrush.zip
 ```
 
-Set the `FF1_ROM_PATH` environment variable in the PHP runtime before Composer
-autoloading to configure the Final Fantasy I ROM. You can also configure or
-override the path in your application's bootstrap after Composer autoloading:
+Use plain filenames ending in `.nes` or `.zip`. Farah exposes the configuration
+through `/current-config`, so use public aliases and filenames and keep secrets
+out of YAML. Missing files and invalid archives leave their aliases unavailable.
+The FF I default also supplies the unnamed ROM when no explicit path is set.
+
+The package reads these settings on the first ROM lookup after module
+registration. Each YAML-configured ZIP is unpacked only when that particular
+ROM is requested. Explicit PHP settings take precedence, including `null` to clear
+a path or default. The `FF1_ROM_PATH` environment variable sets the unnamed
+FF I path at Composer startup. You can override it in PHP:
 
 ```php
 use Slothsoft\FinalFantasy\Configuration;

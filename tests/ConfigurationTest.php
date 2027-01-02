@@ -7,13 +7,82 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Slothsoft\Core\ServerEnvironment;
+use Slothsoft\Farah\Module\Module;
 use ZipArchive;
 
+/** @internal */
 #[CoversClass(Configuration::class)]
 #[RunTestsInSeparateProcesses]
 final class ConfigurationTest extends TestCase {
+    #[Test]
+    public function hostSettingsResolvePrivateFilesAndRespectPhpOverrides(): void {
+        $data = temp_dir(__CLASS__);
+        ServerEnvironment::setDataDirectory($data);
+        ServerEnvironment::setCacheDirectory($data . '/cache');
+        $private = $data . DIRECTORY_SEPARATOR . 'private';
+        mkdir($private);
+        $plain = $private . DIRECTORY_SEPARATOR . 'first.nes';
+        file_put_contents($plain, 'First');
+        copy($this->zip(['nested/test.nes' => 'Second']), $private . '/second.zip');
+
+        Configuration::setRomPath('i', '/php.nes', 'Explicit');
+        Configuration::setRomPath('i', null, 'Cleared');
+        self::registerSettings(<<<'YAML'
+            slothsoft:
+              final-fantasy:
+                i:
+                  defaultVersion: US
+                  roms:
+                    US: first.nes
+                    Missing: missing.nes
+                    Explicit: first.nes
+                    Cleared: first.nes
+                ii:
+                  roms:
+                    Patch: second.zip
+            YAML);
+
+        self::assertSame('US', Configuration::getDefaultRomVersion('i'));
+        self::assertSame($plain, Configuration::requireRomPath('i', 'US'));
+        self::assertNull(Configuration::getRomPath('i', 'Missing'));
+        self::assertSame('/php.nes', Configuration::getRomPath('i', 'Explicit'));
+        self::assertNull(Configuration::getRomPath('i', 'Cleared'));
+        self::assertSame(['Explicit', 'US'], Configuration::getRomVersions('i'));
+        self::assertDirectoryDoesNotExist($data . '/cache/slothsoft/final-fantasy/ii/roms-v1');
+        $unpacked = Configuration::requireRomPath('ii', 'Patch');
+        self::assertSame('Second', file_get_contents($unpacked));
+        unlink($private . '/second.zip');
+        self::assertSame($unpacked, Configuration::requireRomPath('ii', 'Patch'));
+        Configuration::setRomPath('i', null, 'US');
+        Configuration::setDefaultRomVersion(null, 'i');
+        self::assertNull(Configuration::getDefaultRomVersion('i'));
+        self::assertSame(['Explicit'], Configuration::getRomVersions('i'));
+    }
+
+    #[Test]
+    #[DataProvider('invalidFilenames')]
+    public function yamlOnlyAcceptsPrivateRomFilenames(string $filename): void {
+        self::registerSettings("slothsoft:\n  final-fantasy:\n    i:\n      roms:\n        Test: '$filename'\n");
+        $this->expectException(InvalidArgumentException::class);
+        Configuration::getRomPath('i', 'Test');
+    }
+
+    /** @return list<array{string}> */
+    public static function invalidFilenames(): array {
+        return [['../outside.nes'], ['C:\game.zip'], ['php://input'], ['file.txt']];
+    }
+
+    private static function registerSettings(string $yaml): void {
+        $directory = temp_dir(__CLASS__);
+        file_put_contents($directory . '/config.yaml', $yaml);
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', $directory);
+    }
+
+    #[Test]
     public function testRomLocationCanBeConfiguredAndCleared(): void {
         Configuration::setRomPath('i', null);
         self::assertNull(Configuration::getRomPath('i'));
@@ -23,6 +92,7 @@ final class ConfigurationTest extends TestCase {
         self::assertNull(Configuration::getRomPath('i'));
     }
     
+    #[Test]
     #[DataProvider('environmentRomPaths')]
     public function testBootstrapConfiguresRomFromEnvironment(string $expectedPath): void {
         Configuration::setRomPath('i', null);
@@ -41,6 +111,7 @@ final class ConfigurationTest extends TestCase {
         ];
     }
     
+    #[Test]
     public function testBootstrapKeepsConfiguredPathWhenEnvironmentVariableIsUnset(): void {
         $expectedPath = '/private/Final Fantasy (USA).nes';
         Configuration::setRomPath('i', $expectedPath);
@@ -51,11 +122,13 @@ final class ConfigurationTest extends TestCase {
         self::assertSame($expectedPath, Configuration::getRomPath('i'));
     }
     
+    #[Test]
     public function testRejectsEmptyPath(): void {
         $this->expectException(InvalidArgumentException::class);
         Configuration::setRomPath('i', '');
     }
     
+    #[Test]
     public function testZipReusesTheUnpackedRomWithoutExtractingEntryPaths(): void {
         $contents = "NES\x1A" . str_repeat("\0", 32);
         $archive = $this->zip(['../nested/game.NES' => $contents, 'readme.txt' => 'Fixture']);
@@ -79,6 +152,7 @@ final class ConfigurationTest extends TestCase {
     /**
      * @param array<string, string> $entries
      */
+    #[Test]
     #[DataProvider('invalidZipEntries')]
     public function testRejectsUnsupportedZipContents(array $entries): void {
         $archive = $this->zip($entries);
@@ -95,6 +169,7 @@ final class ConfigurationTest extends TestCase {
         ];
     }
     
+    #[Test]
     public function testInvalidZipDoesNotReplaceExistingConfiguration(): void {
         Configuration::setRomPath('i', '/plain/previous.nes');
         $path = temp_file(__CLASS__) . '.zip';
@@ -119,16 +194,19 @@ final class ConfigurationTest extends TestCase {
         return $path;
     }
     
+    #[Test]
     public function testRejectsUnsupportedTitleForRead(): void {
         $this->expectException(InvalidArgumentException::class);
         Configuration::getRomPath('ii');
     }
     
+    #[Test]
     public function testRejectsUnsupportedTitleForWrite(): void {
         $this->expectException(InvalidArgumentException::class);
         Configuration::setRomPath('ii', '/private/game.nes');
     }
     
+    #[Test]
     public function testRequireRomPathReturnsOnlyReadableConfiguredRoms(): void {
         $rom = Configuration::getRomPath('ii', 'ChaosRush');
         self::assertNotNull($rom);
@@ -147,6 +225,7 @@ final class ConfigurationTest extends TestCase {
         Configuration::requireRomPath('i', 'Missing');
     }
     
+    #[Test]
     public function testFontFamilyNamesTheTitleAndAlias(): void {
         self::assertSame('Final Fantasy I', Configuration::getFontFamily('i', null));
         self::assertSame('Final Fantasy II Chaos Rush', Configuration::getFontFamily('ii', 'Chaos Rush'));
