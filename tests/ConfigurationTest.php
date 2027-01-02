@@ -47,7 +47,7 @@ final class ConfigurationTest extends TestCase {
             YAML);
 
         self::assertSame('US', Configuration::getDefaultRomVersion('i'));
-        self::assertSame($plain, Configuration::requireRomPath('i', 'US'));
+        self::assertSame(realpath($plain), Configuration::requireRomPath('i', 'US'));
         self::assertNull(Configuration::getRomPath('i', 'Missing'));
         self::assertSame('/php.nes', Configuration::getRomPath('i', 'Explicit'));
         self::assertNull(Configuration::getRomPath('i', 'Cleared'));
